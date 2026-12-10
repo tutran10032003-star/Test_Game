@@ -976,8 +976,8 @@ function renderResponseChart(rows){
     const p75=Math.max(0,Math.min(100,r.p75/max*100));
     const p90=Math.max(0,Math.min(100,r.p90/max*100));
     const status=r.man?"Manual review":r.crew?"Crew proposed":r.lv>=1?"Priority · capacity":"Watch";
-    return '<div class="rp-row" role="img" aria-label="'+esc(r.id)+': '+r.c+' complaints in 7 days, P75 '+r.p75+', P90 '+r.p90+'. '+status+'">'+
-      '<div class="rp-board">'+esc(r.id)+'</div>'+
+    return '<div class="rp-row" role="img" aria-label="'+r.id+': '+r.c+' complaints in 7 days, P75 '+r.p75+', P90 '+r.p90+'. '+status+'">'+
+      '<div class="rp-board">'+r.id+'</div>'+
       '<div class="rp-track"><div class="rp-fill '+(r.lv===2?'high':'')+'" style="width:'+live+'%"></div><i class="rp-marker p75" style="left:'+p75+'%"></i><i class="rp-marker p90" style="left:'+p90+'%"></i></div>'+
       '<div class="rp-value">'+fmt(r.c)+'</div>'+
       '<div class="rp-status-cell">'+status+(r.crew?' · '+r.need+' crew(s)':'')+'</div>'+
@@ -1115,12 +1115,12 @@ function openActionBrief(){
     let html='<div class="action-intro"><b>Decision support only.</b> These are suggested priorities based on the latest 7-day complaint counts, historical thresholds, weather and operational notes. A person must review and approve any deployment.</div>';
     html+='<div class="response-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px"><div class="card"><span>Crews proposed</span><b>'+D.used+' / '+D.crews+'</b></div><div class="card"><span>Boards allocated</span><b>'+allocated.length+'</b></div><div class="card"><span>Manual review</span><b>'+review.length+'</b></div></div>';
     if(allocated.length){
-      html+='<h3 class="f" style="margin:12px 0 8px">Recommended actions</h3><div class="action-items">'+allocated.map(r=>'<div class="action-item"><div class="action-item-top"><span class="action-level '+(r.lv>=2?'high':'medium')+'">'+esc(LV[r.lv])+'</span><b>'+esc(r.id)+'</b><span class="muted small">'+r.c+' complaints · P90 '+r.p90+'</span></div><p>Consider a targeted inspection. Proposed allocation: '+r.need+' crew(s). '+esc(r.why)+'</p></div>').join("")+'</div>';
+      html+='<h3 class="f" style="margin:12px 0 8px">Recommended actions</h3><div class="action-items">'+allocated.map(r=>'<div class="action-item"><div class="action-item-top"><span class="action-level '+(r.lv>=2?'high':'medium')+'">'+esc(LV[r.lv])+'</span><b>'+r.id+'</b><span class="muted small">'+r.c+' complaints · P90 '+r.p90+'</span></div><p>Consider a targeted inspection. Proposed allocation: '+r.need+' crew(s). '+esc(r.why)+'</p></div>').join("")+'</div>';
     }else{
       html+='<div class="al ok"><b>No crews are proposed today.</b> No monitored Board currently meets the allocation conditions after applying the decision rules.</div>';
     }
-    if(waiting.length)html+='<h3 class="f" style="margin:14px 0 7px">Priority but capacity unavailable</h3><div class="action-items">'+waiting.map(r=>'<div class="action-item"><b>'+esc(r.id)+'</b><p>'+esc(LV[r.lv])+' priority; needs '+r.need+' crew(s), but the shared crew limit prevents allocation.</p></div>').join("")+'</div>';
-    if(review.length)html+='<h3 class="f" style="margin:14px 0 7px">Needs manual review</h3><div class="action-items">'+review.map(r=>'<div class="action-item"><b>'+esc(r.id)+'</b><p>'+esc(r.why)+'</p></div>').join("")+'</div>';
+    if(waiting.length)html+='<h3 class="f" style="margin:14px 0 7px">Priority but capacity unavailable</h3><div class="action-items">'+waiting.map(r=>'<div class="action-item"><b>'+r.id+'</b><p>'+esc(LV[r.lv])+' priority; needs '+r.need+' crew(s), but the shared crew limit prevents allocation.</p></div>').join("")+'</div>';
+    if(review.length)html+='<h3 class="f" style="margin:14px 0 7px">Needs manual review</h3><div class="action-items">'+review.map(r=>'<div class="action-item"><b>'+r.id+'</b><p>'+esc(r.why)+'</p></div>').join("")+'</div>';
     html+='<p class="section-note">The operational Sheet includes illustrative coursework inputs. This dashboard does not dispatch crews or confirm field conditions.</p>';
     body.innerHTML=html;
   }
