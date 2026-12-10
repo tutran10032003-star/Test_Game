@@ -1,0 +1,78 @@
+Source file: rodent_311_full.csv | SHA-256: 8767c27defe89b91589107c29f5e8839b75be724cdc5cff712c037ee55385429
+complaint_type values in file: ['Rodent']
+Rows: 246192 | range: 2020-01-01 00:06:50 to 2026-12-02 00:06:22
+Last day in file (partial, dropped for daily averages): 2026-12-02 | last complete day: 2026-12-01
+
+Rows per year:
+created_date
+2020    27583
+2021    38809
+2022    41121
+2023    41748
+2024    39726
+2025    31312
+2026    25893
+
+By month (pooled vs average per complete year):
+   1: pooled= 15995  complete_years=7  avg/year=2285.0
+   2: pooled= 14762  complete_years=7  avg/year=2108.9
+   3: pooled= 18825  complete_years=7  avg/year=2689.3
+   4: pooled= 20185  complete_years=7  avg/year=2883.6
+   5: pooled= 24527  complete_years=7  avg/year=3503.9
+   6: pooled= 25555  complete_years=7  avg/year=3650.7
+   7: pooled= 26628  complete_years=7  avg/year=3804.0
+   8: pooled= 26612  complete_years=7  avg/year=3801.7
+   9: pooled= 23462  complete_years=7  avg/year=3351.7
+  10: pooled= 21231  complete_years=7  avg/year=3033.0
+  11: pooled= 16210  complete_years=7  avg/year=2315.7
+  12: pooled= 12200  complete_years=6  avg/year=2018.5
+
+Average complaints per day by weekday:
+           count   mean
+day                    
+Monday       361  114.2
+Tuesday      361  113.0
+Wednesday    361  109.2
+Thursday     361  105.8
+Friday       361   96.6
+Saturday     361   69.6
+Sunday       361   73.5
+
+By descriptor:
+descriptor
+Rat Sighting                    155577
+Condition Attracting Rodents     46094
+Signs of Rodents                 26984
+Mouse Sighting                   17481
+Rodent Bite - PCS Only              56
+
+By borough:
+borough
+BROOKLYN         36.8
+MANHATTAN        26.2
+QUEENS           17.3
+BRONX            16.2
+STATEN ISLAND     3.5
+Unspecified       0.0
+
+Weather: overall r = 0.55 | within-month avg r = 0.22
+Below 10C: {'days': 657, 'avg_complaints': 70.5} | 10C and above: {'days': 1867, 'avg_complaints': 107.0}
+
+CHECKS (expected values are from the saved notebook outputs)
+PASS  rows == 246,192
+PASS  rows per year match Step 1
+PASS  borough shares match Step 1
+PASS  valid boards == 59
+PASS  valid + flagged == rows
+PASS  descriptor counts sum to rows
+PASS  pooled months sum to rows
+PASS  days in daily series == 2,527
+PASS  by_borough sums to rows
+PASS  board_total has 59 boards
+PASS  board_total sums to valid rows
+PASS  board_year sums to valid rows
+PASS  board_descriptor sums to board_total
+PASS  board_month sums to valid rows
+PASS  no board has more months than 12
+
+Wrote evidence.json and evidence_log.txt | 15 of 15 checks passed
