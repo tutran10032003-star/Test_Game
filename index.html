@@ -491,6 +491,41 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
   .tour-card{width:auto;flex:1;max-width:100%;padding:14px 16px}
   .tour-fab{right:12px;bottom:12px;padding:9px 15px;font-size:.875rem}
 }
+
+
+/* Responsive zoom-safe layout + full-width Ask Pip workspace */
+.app{grid-template-columns:clamp(184px,16vw,236px) minmax(0,1fr);width:100%;max-width:100%;min-width:0}
+#main-content,.page,.r1,.r2-overview,.r3-overview,.analytics-grid,.board-layout{min-width:0;max-width:100%}
+.pip-workspace{display:flex;flex:1 1 auto;width:100%;height:calc(100dvh - 128px);min-height:520px;max-height:none;border:0;border-radius:0;background:transparent;overflow:hidden}
+.pip-workspace iframe{flex:1 1 auto;min-width:0;min-height:0;width:100%;height:100%;border:0;background:transparent}
+body.pip-lock{height:100dvh;min-height:0;overflow:hidden}
+body.pip-lock .app{display:grid;grid-template-rows:minmax(0,1fr);height:100dvh;min-height:0;padding:10px 14px 12px;gap:0;overflow:hidden}
+body.pip-lock .side{height:100%;min-height:0;max-height:100%;overflow-y:auto}
+body.pip-lock #main-content{height:100%;min-height:0;overflow:hidden}
+body.pip-lock .top{display:none!important}
+body.pip-lock #page-pip.active{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;overflow:hidden}
+body.pip-lock #page-pip .page-heading{flex:0 0 auto;margin:0 0 8px;padding:8px 12px}
+body.pip-lock #page-pip .pip-workspace{height:auto;min-height:0;flex:1 1 auto}
+@media(max-width:1180px) and (min-width:861px){
+ .app{grid-template-columns:190px minmax(0,1fr);gap:12px;padding:12px}
+ .side{padding:14px 10px}
+ .side-mascot-top{width:96px;height:78px}
+ .side h1{font-size:1.55rem}
+ .side nav a{padding:9px 10px;font-size:.9rem}
+}
+@media(max-width:860px){
+ body.pip-lock .app{display:flex;flex-direction:column;padding:8px;gap:8px}
+ body.pip-lock .side{height:auto;min-height:0;max-height:none;flex:0 0 auto}
+ body.pip-lock #main-content{flex:1;min-height:0}
+ body.pip-lock #page-pip .page-heading{display:none}
+ body.pip-lock #page-pip .pip-workspace{height:auto;min-height:0;flex:1}
+}
+@media(max-height:620px){
+ body.pip-lock .app{padding-top:6px;padding-bottom:6px}
+ body.pip-lock .side{max-height:72px;overflow:hidden}
+ body.pip-lock .side-mascot-top,body.pip-lock .side-mascot-bottom,body.pip-lock .side small{display:none}
+ body.pip-lock .side nav{display:flex;flex-wrap:nowrap;overflow-x:auto}
+}
 </style>
 </head>
 <body>
