@@ -482,6 +482,19 @@ html.assistant-only #page-pip .chat-form button{min-height:50px!important;paddin
 html.assistant-only #page-pip .suggestions{display:flex!important;flex:0 0 auto!important;max-height:90px!important;overflow:auto!important;flex-wrap:wrap!important;gap:8px!important;padding:4px 12px 12px!important;background:transparent!important}
 html.assistant-only #page-pip .suggestions button{font-size:13px!important;padding:9px 13px!important;white-space:normal!important}
 @media(max-width:600px){html.assistant-only #page-pip .chat-head{padding:10px 12px!important}html.assistant-only #page-pip .bubble{max-width:100%!important;font-size:14px!important}html.assistant-only #page-pip .suggestions button{font-size:12px!important;padding:7px 10px!important}}
+
+/* Final typography and blank-panel cleanup for the embedded Ask Pip tab */
+html.assistant-only #page-pip .pip-card,
+html.assistant-only #page-pip .assistant>aside{display:none!important;width:0!important;height:0!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}
+html.assistant-only #page-pip .assistant{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important}
+html.assistant-only #page-pip .chat{background:transparent!important;border:0!important;box-shadow:none!important}
+html.assistant-only #page-pip .chat-board-picker{background:transparent!important;border:0!important}
+html.assistant-only #page-pip .pip-tabs{gap:10px!important;margin:16px 22px 12px!important}
+html.assistant-only #page-pip .pip-tab{font-size:17px!important;padding:12px 19px!important;min-height:44px!important}
+html.assistant-only #page-pip .pip-tab-panel{padding:8px 22px 22px!important;font-size:18px!important}
+html.assistant-only #page-pip .pip-tab-panel p{font-size:19px!important;line-height:1.6!important;margin:6px 0 16px!important}
+html.assistant-only #page-pip .pip-tab-panel .suggestions button{font-size:17px!important;line-height:1.4!important;padding:13px 18px!important;min-height:48px!important}
+@media(max-width:600px){html.assistant-only #page-pip .pip-tabs{margin:12px!important}html.assistant-only #page-pip .pip-tab{font-size:15px!important;padding:10px 13px!important}html.assistant-only #page-pip .pip-tab-panel{padding:8px 12px 16px!important}html.assistant-only #page-pip .pip-tab-panel p{font-size:17px!important}html.assistant-only #page-pip .pip-tab-panel .suggestions button{font-size:15px!important}}
 </style>
 <script>if(new URLSearchParams(location.search).get("assistant")==="1")document.documentElement.classList.add("assistant-only");</script></head>
 <body>
