@@ -289,6 +289,24 @@ th{text-align:left;color:var(--mut);padding:7px 6px;border-bottom:1px solid var(
 td{padding:8px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
 
 .response-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.response-chart-card{margin-bottom:14px}
+.rp-legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:4px 0 14px;color:var(--mut);font-size:12px;font-weight:700}
+.rp-legend span{display:inline-flex;align-items:center;gap:6px}
+.rp-legend i{display:inline-block;width:18px;height:4px;border-radius:4px}
+.rp-legend-live{background:var(--g)}.rp-legend-p75{background:#d9a441}.rp-legend-p90{background:#c9695c}
+.rp-chart{display:grid;gap:13px}
+.rp-row{display:grid;grid-template-columns:118px minmax(180px,1fr) 70px 115px;gap:12px;align-items:center}
+.rp-board{font-size:13px;font-weight:800}
+.rp-track{height:22px;position:relative;background:#edf2e6;border-radius:7px;overflow:visible}
+.rp-fill{height:100%;position:absolute;left:0;top:0;border-radius:7px;background:linear-gradient(90deg,#9fc28f,#5f8f55)}
+.rp-fill.high{background:linear-gradient(90deg,#e3b45e,#c9695c)}
+.rp-marker{position:absolute;top:-4px;bottom:-4px;width:2px;z-index:2}
+.rp-marker.p75{background:#d9a441}.rp-marker.p90{background:#c9695c}
+.rp-value{text-align:right;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+.rp-status-cell{font-size:11px;color:var(--mut);font-weight:800}
+.rp-row-note{grid-column:2/5;margin-top:-8px;color:var(--mut);font-size:11px}
+@media(max-width:720px){.rp-row{grid-template-columns:90px minmax(110px,1fr) 52px;gap:8px}.rp-status-cell{grid-column:1/4}.rp-row-note{grid-column:1/4}}
+
 .response-kpis span{display:block;color:var(--mut);font-size:12px;font-weight:800}
 .response-kpis b{display:block;font:600 27px Fredoka,sans-serif;margin-top:4px}
 .policy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -351,49 +369,35 @@ td{padding:8px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
 
 <!-- Soft Illustrated NYC Skyline Background -->
 <div class="sky-bg" aria-hidden="true">
-  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#e5f1db"/>
-        <stop offset="55%" stop-color="#f5f8ee"/>
-        <stop offset="100%" stop-color="#e8f1dd"/>
-      </linearGradient>
-    </defs>
-    <rect width="1440" height="900" fill="url(#skyGrad)"/>
-    <!-- Subtle NYC skyline silhouettes -->
-    <g fill="#d5e4c8" opacity="0.65">
-      <rect x="260" y="130" width="54" height="220" rx="4"/>
-      <rect x="326" y="95" width="44" height="255" rx="4"/>
-      <rect x="384" y="150" width="66" height="200" rx="4"/>
-      <rect x="940" y="110" width="52" height="240" rx="4"/>
-      <rect x="1005" y="72" width="38" height="278" rx="4"/>
-      <polygon points="1024,34 1018,72 1030,72"/>
-      <rect x="1058" y="128" width="62" height="222" rx="4"/>
-      <rect x="1135" y="98" width="48" height="252" rx="4"/>
-      <rect x="1198" y="142" width="68" height="208" rx="4"/>
-    </g>
-    <!-- Soft green hills at bottom -->
-    <path d="M0,780 Q360,720 720,775 T1440,760 L1440,900 L0,900 Z" fill="#dcead0" opacity="0.7"/>
-  </svg>
-</div>
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="nycSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc2df"/><stop offset=".58" stop-color="#f6d5aa"/><stop offset="1" stop-color="#d9a77d"/></linearGradient><linearGradient id="nycBrick" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bd7655"/><stop offset="1" stop-color="#8d5543"/></linearGradient></defs>
+<rect width="1440" height="900" fill="url(#nycSky)"/>
+<g fill="#fff8e9" opacity=".68"><path d="M180 170c-2-22 18-36 39-30 12-24 52-21 59 7 27-4 42 17 33 37H199c-12 0-20-5-19-14z"/><path d="M1000 130c-1-18 15-30 32-25 11-21 43-18 49 6 22-4 35 13 27 29h-91c-10 0-17-4-17-10z"/></g>
+<g fill="#8da8a0" opacity=".62"><rect x="365" y="255" width="70" height="310"/><rect x="447" y="210" width="58" height="355"/><rect x="517" y="295" width="82" height="270"/><rect x="610" y="175" width="60" height="390"/><path d="M640 95l-12 80h24z"/><rect x="685" y="250" width="72" height="315"/><rect x="770" y="215" width="54" height="350"/><rect x="836" y="285" width="88" height="280"/><rect x="940" y="235" width="60" height="330"/><rect x="1015" y="305" width="80" height="260"/></g>
+<path d="M0 360h220v360H0z" fill="url(#nycBrick)"/><path d="M0 330h220v34H0z" fill="#744b40"/><path d="M230 405h220v315H230z" fill="#d9b18a"/><path d="M230 378h220v30H230z" fill="#8c5c49"/><path d="M1030 390h210v330h-210z" fill="#c88e6c"/><path d="M1030 360h210v34h-210z" fill="#865746"/><path d="M1250 335h190v385h-190z" fill="#a96c55"/><path d="M1250 305h190v34h-190z" fill="#754b40"/>
+<g fill="#f4d8a8" opacity=".9"><rect x="22" y="405" width="23" height="34" rx="2"/><rect x="22" y="472" width="23" height="34" rx="2"/><rect x="22" y="539" width="23" height="34" rx="2"/><rect x="61" y="405" width="23" height="34" rx="2"/><rect x="61" y="472" width="23" height="34" rx="2"/><rect x="61" y="539" width="23" height="34" rx="2"/><rect x="100" y="405" width="23" height="34" rx="2"/><rect x="100" y="472" width="23" height="34" rx="2"/><rect x="100" y="539" width="23" height="34" rx="2"/><rect x="139" y="405" width="23" height="34" rx="2"/><rect x="139" y="472" width="23" height="34" rx="2"/><rect x="139" y="539" width="23" height="34" rx="2"/><rect x="178" y="405" width="23" height="34" rx="2"/><rect x="178" y="472" width="23" height="34" rx="2"/><rect x="178" y="539" width="23" height="34" rx="2"/><rect x="1060" y="425" width="25" height="37" rx="2"/><rect x="1060" y="496" width="25" height="37" rx="2"/><rect x="1270" y="375" width="23" height="36" rx="2"/><rect x="1270" y="445" width="23" height="36" rx="2"/><rect x="1103" y="425" width="25" height="37" rx="2"/><rect x="1103" y="496" width="25" height="37" rx="2"/><rect x="1310" y="375" width="23" height="36" rx="2"/><rect x="1310" y="445" width="23" height="36" rx="2"/><rect x="1146" y="425" width="25" height="37" rx="2"/><rect x="1146" y="496" width="25" height="37" rx="2"/><rect x="1350" y="375" width="23" height="36" rx="2"/><rect x="1350" y="445" width="23" height="36" rx="2"/><rect x="1189" y="425" width="25" height="37" rx="2"/><rect x="1189" y="496" width="25" height="37" rx="2"/><rect x="1390" y="375" width="23" height="36" rx="2"/><rect x="1390" y="445" width="23" height="36" rx="2"/></g>
+<g fill="none" stroke="#4e5145" stroke-width="5" opacity=".8"><path d="M155 370v255h48v-62h-48M155 435h48M155 500h48M155 565h48M155 625h48"/><path d="M138 435l80 0M138 500l80 0M138 565l80 0"/></g>
+<rect y="720" width="1440" height="180" fill="#8d7565"/><rect y="720" width="1440" height="18" fill="#d8c2a5"/><path d="M0 778H1440M0 845H1440" stroke="#b49b84" stroke-width="3" opacity=".7"/>
+<g stroke="#6e6556" stroke-width="3" fill="none" opacity=".75"><path d="M1160 390v340M1147 390h26M280 440v280M268 440h24"/></g><g fill="#f8e6ad" opacity=".85"><circle cx="1160" cy="380" r="13"/><circle cx="280" cy="430" r="11"/></g>
+</svg></div>
 
 <div class="app">
   <aside class="side">
     <!-- Top Mascot -->
-    <svg class="side-mascot-top" viewBox="0 0 140 100" aria-hidden="true">
-      <ellipse cx="70" cy="60" rx="34" ry="26" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-      <circle cx="44" cy="40" r="11" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-      <circle cx="96" cy="40" r="11" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-      <ellipse cx="70" cy="34" rx="18" ry="8" fill="#6f965d" stroke="#455d3f" stroke-width="2"/>
-      <rect x="56" y="34" width="28" height="4" rx="2" fill="#4f7042"/>
-      <circle cx="59" cy="57" r="3" fill="#2f4833"/>
-      <circle cx="81" cy="57" r="3" fill="#2f4833"/>
-      <ellipse cx="70" cy="63" rx="3.5" ry="2.5" fill="#e48b94"/>
-      <path d="M64 68 Q70 73 76 68" fill="none" stroke="#2f4833" stroke-width="2" stroke-linecap="round"/>
-      <!-- Magnifying glass -->
-      <circle cx="101" cy="63" r="13" fill="#e5f3fa" stroke="#536b4d" stroke-width="2.8"/>
-      <line x1="110" y1="73" x2="121" y2="84" stroke="#536b4d" stroke-width="4" stroke-linecap="round"/>
-    </svg>
+    <svg class="side-mascot-top" viewBox="0 0 160 120" aria-hidden="true">
+<path d="M111 91 C137 91 146 105 135 111 C126 116 116 109 121 103" fill="none" stroke="#8a765e" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="79" cy="88" rx="38" ry="25" fill="#e9ddc9" stroke="#536b4d" stroke-width="2.5"/>
+<circle cx="54" cy="47" r="20" fill="#e9ddc9" stroke="#536b4d" stroke-width="2.5"/><circle cx="54" cy="48" r="11" fill="#e9a6a4"/>
+<circle cx="105" cy="47" r="20" fill="#e9ddc9" stroke="#536b4d" stroke-width="2.5"/><circle cx="105" cy="48" r="11" fill="#e9a6a4"/>
+<ellipse cx="80" cy="69" rx="35" ry="32" fill="#f8f0df" stroke="#536b4d" stroke-width="2.5"/>
+<ellipse cx="64" cy="78" rx="8" ry="5" fill="#eab6a9" opacity=".8"/><ellipse cx="96" cy="78" rx="8" ry="5" fill="#eab6a9" opacity=".8"/>
+<circle cx="69" cy="65" r="3.3" fill="#344735"/><circle cx="91" cy="65" r="3.3" fill="#344735"/>
+<ellipse cx="80" cy="75" rx="4.5" ry="3.2" fill="#c97878"/>
+<path d="M80 78 Q76 85 70 82 M80 78 Q84 85 90 82" fill="none" stroke="#536b4d" stroke-width="2" stroke-linecap="round"/>
+<path d="M60 75 L39 70 M60 80 L38 82 M100 75 L121 70 M100 80 L122 82" fill="none" stroke="#8a765e" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M66 103 Q80 110 94 103" fill="none" stroke="#6b8b59" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="66" cy="108" rx="10" ry="5" fill="#f8f0df" stroke="#536b4d" stroke-width="2"/><ellipse cx="96" cy="108" rx="10" ry="5" fill="#f8f0df" stroke="#536b4d" stroke-width="2"/>
+</svg>
 
     <h1 class="f">Rodent<br>Watch</h1>
     <small>Smarter NYC.<br>A Cleaner, Healthier City.</small>
@@ -408,18 +412,20 @@ td{padding:8px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
     </nav>
 
     <!-- Bottom Mascot -->
-    <svg class="side-mascot-bottom" viewBox="0 0 160 115" aria-hidden="true">
-      <ellipse cx="80" cy="70" rx="38" ry="28" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-      <circle cx="50" cy="48" r="12" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-      <circle cx="110" cy="48" r="12" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-      <ellipse cx="80" cy="41" rx="20" ry="9" fill="#6f965d" stroke="#455d3f" stroke-width="2"/>
-      <circle cx="68" cy="66" r="3.2" fill="#2f4833"/>
-      <circle cx="92" cy="66" r="3.2" fill="#2f4833"/>
-      <ellipse cx="80" cy="72" rx="3.8" ry="2.6" fill="#e48b94"/>
-      <path d="M74 77 Q80 82 86 77" fill="none" stroke="#2f4833" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M112 72 L124 66 L136 72 L134 88 Q124 96 112 88 Z" fill="#85ad73" stroke="#455d3f" stroke-width="2"/>
-      <path d="M119 79 L123 83 L130 75" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
+    <svg class="side-mascot-bottom" viewBox="0 0 160 120" aria-hidden="true">
+<path d="M111 91 C137 91 146 105 135 111 C126 116 116 109 121 103" fill="none" stroke="#8a765e" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="79" cy="88" rx="38" ry="25" fill="#e9ddc9" stroke="#536b4d" stroke-width="2.5"/>
+<circle cx="54" cy="47" r="20" fill="#e9ddc9" stroke="#536b4d" stroke-width="2.5"/><circle cx="54" cy="48" r="11" fill="#e9a6a4"/>
+<circle cx="105" cy="47" r="20" fill="#e9ddc9" stroke="#536b4d" stroke-width="2.5"/><circle cx="105" cy="48" r="11" fill="#e9a6a4"/>
+<ellipse cx="80" cy="69" rx="35" ry="32" fill="#f8f0df" stroke="#536b4d" stroke-width="2.5"/>
+<ellipse cx="64" cy="78" rx="8" ry="5" fill="#eab6a9" opacity=".8"/><ellipse cx="96" cy="78" rx="8" ry="5" fill="#eab6a9" opacity=".8"/>
+<circle cx="69" cy="65" r="3.3" fill="#344735"/><circle cx="91" cy="65" r="3.3" fill="#344735"/>
+<ellipse cx="80" cy="75" rx="4.5" ry="3.2" fill="#c97878"/>
+<path d="M80 78 Q76 85 70 82 M80 78 Q84 85 90 82" fill="none" stroke="#536b4d" stroke-width="2" stroke-linecap="round"/>
+<path d="M60 75 L39 70 M60 80 L38 82 M100 75 L121 70 M100 80 L122 82" fill="none" stroke="#8a765e" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M66 103 Q80 110 94 103" fill="none" stroke="#6b8b59" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="66" cy="108" rx="10" ry="5" fill="#f8f0df" stroke="#536b4d" stroke-width="2"/><ellipse cx="96" cy="108" rx="10" ry="5" fill="#f8f0df" stroke="#536b4d" stroke-width="2"/>
+</svg>
   </aside>
 
   <main id="main-content">
@@ -435,27 +441,6 @@ td{padding:8px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
 
     <!-- OVERVIEW PAGE -->
     <section class="page active" id="page-overview" data-page="overview">
-      <div class="hello-strip">
-        <div class="bub">
-          <b>Hi! I'm Pip ☁</b>
-          <span>Let's keep NYC pest-free together!</span>
-        </div>
-        <!-- Peeking Mascot above right KPI cards -->
-        <svg class="peek-mascot" viewBox="0 0 180 82" aria-hidden="true">
-          <ellipse cx="90" cy="62" rx="46" ry="30" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-          <circle cx="52" cy="42" r="14" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-          <circle cx="128" cy="42" r="14" fill="#fffef8" stroke="#536b4d" stroke-width="2.5"/>
-          <ellipse cx="90" cy="30" rx="22" ry="10" fill="#6f965d" stroke="#455d3f" stroke-width="2"/>
-          <rect x="74" y="30" width="32" height="4" rx="2" fill="#4f7042"/>
-          <circle cx="75" cy="56" r="3.4" fill="#2f4833"/>
-          <circle cx="105" cy="56" r="3.4" fill="#2f4833"/>
-          <ellipse cx="90" cy="62" rx="4" ry="2.8" fill="#e48b94"/>
-          <path d="M84 67 Q90 72 96 67" fill="none" stroke="#2f4833" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="56" cy="76" rx="11" ry="7" fill="#fffef8" stroke="#536b4d" stroke-width="2.2"/>
-          <ellipse cx="124" cy="76" rx="11" ry="7" fill="#fffef8" stroke="#536b4d" stroke-width="2.2"/>
-        </svg>
-      </div>
-
       <!-- ROW 1: Today's Action Brief + 3 KPI Cards -->
       <div class="r1">
         <div class="card brief-card">
@@ -621,8 +606,9 @@ td{padding:8px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
           <h1 class="f">Board Monitoring</h1>
           <p>Compare all 59 NYC Community Boards using live complaint volume and the 105-week historical baseline.</p>
         </div>
-        <select id="bsel">
-          <option value="">All boroughs</option>
+        <select id="bsel" aria-label="Choose an area to show the comparison table">
+          <option value="">Select an area…</option>
+          <option value="ALL">All area</option>
           <option>BRONX</option>
           <option>BROOKLYN</option>
           <option>MANHATTAN</option>
@@ -642,10 +628,10 @@ td{padding:8px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
           <div class="legend-note"><span class="legend-dot"></span> Live 7-day complaints <span class="legend-dot pale"></span> Lower relative activity</div>
         </section>
       </div>
-      <section class="card table-card">
+      <section class="card table-card" id="board-comparison-card" hidden>
         <div class="card-head">
-          <div><h2 class="f">Community Board comparison</h2><p class="muted small">All boards with live counts, baseline thresholds and relative activity.</p></div>
-          <input id="board-search" type="search" placeholder="Search board or borough…">
+          <div><h2 class="f">Community Board comparison</h2><p class="muted small">Sorted across the selected area; choose All area to compare all 59 boards.</p></div>
+          <input id="board-search" type="search" placeholder="Search within selected area…">
         </div>
         <div class="tw">
           <table>
@@ -671,18 +657,14 @@ td{padding:8px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
         <div class="card"><span>Shared crews proposed</span><b id="cs">—</b><div class="bar0"><i id="pg2" style="width:0"></i></div></div>
         <div class="card"><span>Boards requiring review</span><b id="rp-review">—</b></div>
       </div>
-      <section class="card table-card">
+      <section class="card response-chart-card">
         <div class="card-head">
-          <div><h2 class="f">Priority and allocation plan</h2><p class="muted small">Sorted by policy priority, baseline ratio and operational context.</p></div>
+          <div><h2 class="f">Live complaints vs historical thresholds</h2><p class="muted small">Each bar shows the latest 7-day count for the monitored Boards. Markers show P75 and P90 weekly baselines.</p></div>
           <span class="pill" id="rp-status">Waiting for live data</span>
         </div>
-        <div class="tw">
-          <table>
-            <thead><tr><th>Rank</th><th>Board</th><th>7d</th><th>P75 / P90</th><th>Priority</th><th>Crew proposal</th><th>Decision rationale</th></tr></thead>
-            <tbody id="rp-rows"><tr><td colspan="7">Waiting for live data…</td></tr></tbody>
-          </table>
-        </div>
-        <p class="section-note">Weather and operational sheet notes can adjust the policy level. Conflicting RAISE/LOWER notes require manual review. A crew proposal is not a dispatch.</p>
+        <div class="rp-legend"><span><i class="rp-legend-live"></i> Live 7-day complaints</span><span><i class="rp-legend-p75"></i> P75</span><span><i class="rp-legend-p90"></i> P90</span><span>● Crew proposed when eligible and capacity allows</span></div>
+        <div id="rp-chart" class="rp-chart" aria-live="polite"><p class="muted">Waiting for live planning data…</p></div>
+        <p class="section-note">The operational Sheet covers the monitored Boards only. Weather and Sheet notes adjust the priority level; crew allocation respects the shared city-wide limit. Proposals are not dispatch orders.</p>
       </section>
       <section class="card">
         <h2 class="f">How the recommendation is calculated</h2>
@@ -750,7 +732,7 @@ td{padding:8px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
       <button class="action-close" id="action-brief-close" aria-label="Close">×</button>
     </div>
     <div id="action-brief-content"></div>
-    <div class="action-modal-foot"><button class="btn o" id="action-brief-dismiss">Close</button></div>
+    <div class="action-modal-foot"><button class="btn o" id="action-brief-details">View Details →</button><button class="btn o" id="action-brief-dismiss">Close</button></div>
   </div>
 </div>
 
@@ -974,6 +956,10 @@ function drawMap(){
   $("t3").innerHTML=topMarkup;
   if($("ov-t3"))$("ov-t3").innerHTML=topMarkup;
 
+  const tableCard=$("board-comparison-card"),areaChoice=$("bsel").value;
+  const showTable=areaChoice!=="";
+  if(tableCard)tableCard.hidden=!showTable;
+  if(!showTable){$("board-rows").innerHTML="";return;}
   $("board-rows").innerHTML=all.map(x=>'<tr data-board="'+x.b+'"><td><b>'+x.b+'</b></td><td>'+bor(x.b)+'</td><td>'+x.c+'</td><td>'+x.base.p75+'</td><td>'+x.base.p90+'</td><td>'+(x.r*100).toFixed(0)+'%</td><td>'+(x.r>=1?"Above P90":x.r>=.75?"Near P90":"Below P90")+'</td></tr>').join("")||'<tr><td colspan="7">No matching boards.</td></tr>';
   document.querySelectorAll("#board-rows tr[data-board]").forEach(tr=>{
     tr.style.cursor="pointer";
@@ -981,6 +967,23 @@ function drawMap(){
   });
 }
 
+function renderResponseChart(rows){
+  const el=$("rp-chart");if(!el)return;
+  if(!rows||!rows.length){el.innerHTML='<p class="muted">No monitored-board data is available.</p>';return;}
+  const max=Math.max(1,...rows.flatMap(r=>[r.c,r.p75,r.p90]));
+  el.innerHTML=rows.map(r=>{
+    const live=Math.max(0,Math.min(100,r.c/max*100));
+    const p75=Math.max(0,Math.min(100,r.p75/max*100));
+    const p90=Math.max(0,Math.min(100,r.p90/max*100));
+    const status=r.man?"Manual review":r.crew?"Crew proposed":r.lv>=1?"Priority · capacity":"Watch";
+    return '<div class="rp-row" role="img" aria-label="'+esc(r.id)+': '+r.c+' complaints in 7 days, P75 '+r.p75+', P90 '+r.p90+'. '+status+'">'+
+      '<div class="rp-board">'+esc(r.id)+'</div>'+
+      '<div class="rp-track"><div class="rp-fill '+(r.lv===2?'high':'')+'" style="width:'+live+'%"></div><i class="rp-marker p75" style="left:'+p75+'%"></i><i class="rp-marker p90" style="left:'+p90+'%"></i></div>'+
+      '<div class="rp-value">'+fmt(r.c)+'</div>'+
+      '<div class="rp-status-cell">'+status+(r.crew?' · '+r.need+' crew(s)':'')+'</div>'+
+      '<div class="rp-row-note">'+esc(r.why)+'</div></div>';
+  }).join('');
+}
 function drawDecision(){
   const e=S.errs||[],D=S.dec;
   const now=new Date().toLocaleString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -1038,11 +1041,11 @@ function drawDecision(){
     $("rp-monitored").textContent=D.rows.length;
     $("rp-review").textContent=D.rows.filter(r=>r.lv>=1||r.man).length;
     $("rp-status").textContent="Live proposal · human review required";
-    $("rp-rows").innerHTML=D.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+r.id+'</b></td><td>'+r.c+'</td><td>'+r.p75+' / '+r.p90+'</td><td><span class="lv '+LV[r.lv]+'">'+LV[r.lv]+'</span></td><td>'+(r.crew?"Propose "+r.need:"—")+'</td><td>'+r.why+'</td></tr>').join("");
+    renderResponseChart(D.rows);
   }else{
     $("k3").textContent="—";$("d3").textContent="";$("cs").textContent="—";$("m7").textContent="—";
     $("rp-monitored").textContent="—";$("rp-review").textContent="—";$("rp-status").textContent="Unavailable";
-    $("rp-rows").innerHTML='<tr><td colspan="7">No live decision available.</td></tr>';
+    renderResponseChart([]);
   }
 
   if($("ov-src-311"))$("ov-src-311").textContent=S.tot?"Live (NYC Open Data)":"Unavailable";
@@ -1093,9 +1096,9 @@ function handleBoardMapClick(e){
 }
 $("map").addEventListener("click",handleBoardMapClick);
 $("map-overview").addEventListener("click",handleBoardMapClick);
-$("bsel").onchange=e=>{S.f.b=e.target.value||null;S.sel=null;draw()};
+$("bsel").onchange=e=>{S.f.b=(!e.target.value||e.target.value==="ALL")?null:e.target.value;S.sel=null;draw()};
 if($("ov-bsel"))$("ov-bsel").onchange=e=>{S.f.b=e.target.value||null;S.sel=null;draw()};
-$("reset").onclick=()=>{S.f={d:null,b:null,m:null,w:null,y:null};S.sel=null;$("board-search").value="";draw()};
+$("reset").onclick=()=>{S.f={d:null,b:null,m:null,w:null,y:null};S.sel=null;$("bsel").value="";$("board-search").value="";draw()};
 $("refresh").onclick=live;
 
 function openActionBrief(){
@@ -1125,9 +1128,10 @@ function closeActionBrief(){$("action-brief-modal")?.classList.remove("open")}
 $("take").onclick=openActionBrief;
 $("action-brief-close").onclick=closeActionBrief;
 $("action-brief-dismiss").onclick=closeActionBrief;
+$("action-brief-details").onclick=()=>{closeActionBrief();showPage("response")};
 $("action-brief-modal").addEventListener("click",e=>{if(e.target.id==="action-brief-modal")closeActionBrief()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeActionBrief()});
-$("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})};
+$("plan").onclick=()=>{const t=$("rp-chart");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})};
 
 const tourSteps=[
   {page:"overview",title:"Overview",copy:"Start here for the latest action brief, key complaint counts, response snapshot and NYC map."},
