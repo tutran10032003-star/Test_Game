@@ -122,11 +122,14 @@ td{font-size:12px}
 
 /* Action Brief modal */
 .action-modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(25,38,27,.48)}.action-modal.open{display:flex}.action-modal-card{width:min(680px,96vw);max-height:88vh;overflow:auto;background:#fffdf5;border:1px solid var(--ln);border-radius:22px;padding:20px;box-shadow:0 20px 70px rgba(20,35,20,.28)}.action-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.action-modal-head h2{font-size:23px}.action-close{border:1px solid var(--ln);background:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer;color:var(--gd)}.action-intro{background:#edf3e4;border-radius:13px;padding:12px 14px;margin:14px 0;font-size:13px}.action-items{display:grid;gap:9px}.action-item{border:1px solid var(--ln);border-radius:13px;padding:12px}.action-item-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}.action-level{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:#f6e5d7;color:#874d2c}.action-level.high{background:#f8e4e0;color:#a24338}.action-level.medium{background:#f7efd9;color:#85601d}.action-level.watch{background:#e6f2dc;color:#3d7138}.action-item p{margin:5px 0 0;font-size:13px;color:var(--mut)}.action-modal-foot{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}@media(max-width:600px){.action-modal-card{padding:15px}.action-modal-foot .btn{flex:1}}
+
+/* Overview map and persistent Pip companion */
+.overview-map-card{margin-top:16px}.overview-map-card #map-overview{display:block;width:100%;height:min(62vw,560px);min-height:320px;max-height:560px;cursor:pointer}.overview-map-card #map-overview path{stroke:#f8f6ec;stroke-width:.8;transition:opacity .15s,stroke-width .15s}.pip-launcher-wrap{position:fixed;right:22px;bottom:22px;z-index:70;font-family:inherit}.pip-launcher{display:flex;align-items:center;gap:10px;border:1px solid #d5ddc9;background:#fffdf5;color:#354b35;border-radius:999px;padding:9px 16px 9px 10px;box-shadow:0 7px 28px rgba(37,54,34,.2);cursor:pointer;text-align:left}.pip-launcher-face{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#edf3e4;font-size:23px}.pip-launcher b,.pip-launcher small{display:block}.pip-launcher small{font-size:10px;color:#77816f;margin-top:2px}.pip-online-dot{width:8px;height:8px;border-radius:50%;background:#6f9c5c;margin-left:4px}.pip-panel{display:none;position:absolute;right:0;bottom:64px;width:min(430px,calc(100vw - 28px));height:min(650px,calc(100vh - 115px));background:#fffdf5;border:1px solid #d8dfce;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(24,38,26,.25)}.pip-panel.open{display:flex;flex-direction:column}.pip-panel-head{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#edf3e4;color:#354b35}.pip-panel-head b,.pip-panel-head small{display:block}.pip-panel-head small{font-size:10px;color:#6d7b68;margin-top:3px}.pip-panel-head button{border:0;background:transparent;font-size:25px;cursor:pointer;color:#52644d}.pip-panel iframe{border:0;width:100%;height:calc(100% - 58px);background:#fffdf5;flex:1}@media(max-width:600px){.pip-launcher-wrap{right:12px;bottom:12px}.pip-panel{right:-2px;bottom:60px;height:min(75vh,680px)}.overview-map-card #map-overview{min-height:280px}}
 </style></head><body><div id="bg" aria-hidden="true"></div>
 
 <div class="app">
 <aside class="side"><div class="brand-mark" aria-hidden="true">RW</div><h1 class="f">Rodent<br>Watch</h1><small>Smarter NYC.<br>A cleaner, healthier city.</small>
-<nav id="nav"><a href="#overview" class="on" data-tab="overview">Overview</a><a href="#analytics" data-tab="analytics">Complaint Analytics</a><a href="#board" data-tab="board">Board Monitoring</a><a href="#response" data-tab="response">Response Planning</a><a href="#about" data-tab="about">About</a><a href="#new-features" data-tab="new-features">New Features Test</a></nav>
+<nav id="nav"><a href="#overview" class="on" data-tab="overview">Overview</a><a href="#analytics" data-tab="analytics">Complaint Analytics</a><a href="#board" data-tab="board">Board Monitoring</a><a href="#response" data-tab="response">Response Planning</a><a href="#about" data-tab="about">About</a></nav>
 </aside>
 <main id="main-content">
 <div class="top">
@@ -146,6 +149,7 @@ td{font-size:12px}
     <section class="card"><div class="card-head"><h2 class="f">What needs attention?</h2><span class="muted" id="ov-window">Live 7-day window</span></div><div id="ov-priorities" class="overview-priorities"><p class="muted">Waiting for live data…</p></div><button class="text-link" data-go="board">Explore all 59 Community Boards →</button></section>
     <section class="card"><div class="card-head"><h2 class="f">Historical snapshot</h2><span class="muted">2020 – 1 Dec 2026</span></div><div class="overview-stats" id="ov-stats"><div><b>246,191</b><span>grouped complaints</span></div><div><b>5</b><span>complaint descriptors</span></div><div><b>59</b><span>Community Boards</span></div></div><p class="muted small">Historical patterns are separate from live 7-day operational counts.</p><button class="text-link" data-go="analytics">Open detailed complaint analysis →</button></section>
   </div>
+  <section class="card overview-map-card"><div class="card-head"><div><h2 class="f">NYC Community Board map</h2><p class="muted small">Live 7-day complaints compared with each Board's P90 baseline. Select a Board to explore its borough.</p></div><button class="text-link" data-go="board">Full Board Monitoring →</button></div><svg id="map-overview" viewBox="0 0 400 398" role="img" aria-label="NYC Community Board map overview"></svg><div class="legend-note"><span class="legend-dot"></span> Higher relative activity <span class="legend-dot pale"></span> Lower relative activity</div></section>
   <section class="card data-strip"><h2 class="f">Data status</h2><div id="ov-data-status" class="status-grid"><span>NYC 311 <b>Loading</b></span><span>Weather <b>Loading</b></span><span>Historical cube <b>Loading</b></span><span>Board baseline <b>Loading</b></span></div></section>
 </section>
 
@@ -186,14 +190,10 @@ td{font-size:12px}
   <section class="card"><h2 class="f">Data sources and freshness</h2><div id="ab"></div></section>
   <section class="card"><h2 class="f">How to read this dashboard</h2><div class="policy-grid"><div><b>Live operational data</b><p>NYC 311 complaint records, current 7-day and 28-day windows, board baselines and Open-Meteo weather.</p></div><div><b>Historical analysis</b><p>The local historical cube is a grouped snapshot covering 2020 through 1 December 2026. It is not a live feed.</p></div><div><b>Planning assumptions</b><p>Operational sheet values such as sensitive sites, inspection days and crew needs are illustrative inputs, not verified field observations.</p></div><div><b>Decision responsibility</b><p>Recommendations support human review. They do not automatically dispatch crews or establish verified infestation levels.</p></div></div></section>
   <p class="foot">AI can make mistakes; a person makes the final decision. Weather data by <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Complaint data: NYC Open Data 311.</p>
-<section class="page" id="page-new-features" data-page="new-features">
-  <div class="page-heading"><div><h1 class="f">New Features Test Lab</h1><p>Evidence, Pip AI, live decision logic and the candidate dashboard. The original NYC map and charts remain available in their tabs.</p></div></div>
-  <div class="card" style="padding:8px;overflow:hidden">
-    <iframe title="Rodent Watch new features test lab" src="rodent-watch-test/index.html" style="display:block;width:100%;height:calc(100vh - 150px);min-height:780px;border:0;border-radius:12px;background:#fffdf5" loading="lazy"></iframe>
-  </div>
-</section>
 </section>
 </main></div>
+
+<div class="pip-launcher-wrap" id="pip-launcher-wrap"><button class="pip-launcher" id="pip-launcher" aria-label="Open Pip AI assistant"><span class="pip-launcher-face">🐭</span><span><b>Ask Pip</b><small>Your Rodent Watch AI</small></span><span class="pip-online-dot"></span></button><section class="pip-panel" id="pip-panel" aria-label="Pip AI assistant"><header class="pip-panel-head"><div><b>Pip · Rodent Watch AI</b><small>Data-aware assistant · human decides</small></div><button id="pip-panel-close" aria-label="Close Pip">×</button></header><iframe title="Pip AI assistant" src="rodent-watch-test/index.html?assistant=1" loading="lazy"></iframe></section></div>
 <div class="action-modal" id="action-brief-modal" role="dialog" aria-modal="true" aria-labelledby="action-brief-title"><div class="action-modal-card"><div class="action-modal-head"><div><div class="muted small">RODENT WATCH · DAILY SUMMARY</div><h2 class="f" id="action-brief-title">Today's Action Brief</h2><p class="muted small" id="action-brief-date"></p></div><button class="action-close" id="action-brief-close" aria-label="Close">×</button></div><div id="action-brief-content"></div><div class="action-modal-foot"><button class="btn o" id="action-brief-dismiss">Close</button><button class="btn a" id="action-brief-details">View Details →</button></div></div></div>
 
 
@@ -520,7 +520,7 @@ function drawCharts(){if(!S.cube)return;const f=S.f,D=S.cube.desc,a=agg("d");
  $("bsel").value=f.b||""}
 const lvc=r=>r>=1.25?"#2f6a3a":r>=1?"#4f8a48":r>=.75?"#79ad69":r>=.5?"#a6cc92":"#d3e5c5";
 function drawMap(){if(!S.map)return;const ready=S.base&&S.cnt;
- document.querySelectorAll("#map path").forEach(p=>{const b=p.dataset.b,col=ready&&S.base[b]?lvc(c7(b)/S.base[b].p90):"#cfdcc3",on=!S.f.b||bor(b)===S.f.b;p.style.fill=p.style.stroke=col;p.style.opacity=on?(S.sel&&S.sel!==b?.55:1):.18;if(S.sel===b)p.style.stroke="#2f4a35"});
+ document.querySelectorAll("#map path,#map-overview path").forEach(p=>{const b=p.dataset.b,col=ready&&S.base[b]?lvc(c7(b)/S.base[b].p90):"#cfdcc3",on=!S.f.b||bor(b)===S.f.b;p.style.fill=p.style.stroke=col;p.style.opacity=on?(S.sel&&S.sel!==b?.55:1):.18;if(S.sel===b)p.style.stroke="#2f4a35"});
  if(!ready){$("t3").textContent="Waiting for live NYC 311 data…";$("board-rows").innerHTML='<tr><td colspan="7">Waiting for live NYC 311 data…</td></tr>';return}
  const q=($("board-search").value||"").toUpperCase();
  const all=Object.keys(S.base).map(b=>({b,c:c7(b),r:c7(b)/S.base[b].p90,base:S.base[b]})).filter(x=>(!S.f.b||bor(x.b)===S.f.b)&&x.b.includes(q)).sort((a,b)=>b.r-a.r);
@@ -556,7 +556,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-borough]")
 $("board-search").addEventListener("input",drawMap);
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-k]");if(!t)return;const k=t.dataset.k,v=+t.dataset.i;if(k==="y"){const years=[...new Set(S.cube.rows.map(r=>r[0]))].sort((a,b)=>a-b);S.f.y=S.f.y===years[v]?null:years[v]}else S.f[k]=S.f[k]===v?null:v;draw()});
-$("map").addEventListener("click",e=>{const p=e.target.closest("path");if(!p)return;const b=p.dataset.b;if(S.sel===b){S.sel=null;S.f.b=null}else{S.sel=b;S.f.b=bor(b)}$("bsel").value=S.f.b||"";draw()});
+function handleBoardMapClick(e){const p=e.target.closest("path");if(!p)return;const b=p.dataset.b;if(S.sel===b){S.sel=null;S.f.b=null}else{S.sel=b;S.f.b=bor(b)}$("bsel").value=S.f.b||"";draw()}
+$("map").addEventListener("click",handleBoardMapClick);$("map-overview").addEventListener("click",handleBoardMapClick);
 $("bsel").onchange=e=>{S.f.b=e.target.value||null;S.sel=null;draw()};
 $("reset").onclick=()=>{S.f={d:null,b:null,m:null,w:null,y:null};S.sel=null;$("board-search").value="";draw()};
 $("refresh").onclick=live;
@@ -584,9 +585,10 @@ $("action-brief-details").onclick=()=>{closeActionBrief();showPage("response")};
 $("action-brief-modal").addEventListener("click",e=>{if(e.target.id==="action-brief-modal")closeActionBrief()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeActionBrief()});
 $("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})};
+$("pip-launcher").onclick=()=>{$("pip-panel").classList.toggle("open")};$("pip-panel-close").onclick=()=>$("pip-panel").classList.remove("open");
 /* ---------- boot ---------- */
 (async()=>{
- fetch("board_map.json").then(r=>r.json()).then(m=>{S.map=m;$("map").setAttribute("viewBox",`0 0 ${m.w} ${m.h}`);$("map").innerHTML=Object.entries(m.paths).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${b}</title></path>`).join("");drawMap()}).catch(()=>{$("map").outerHTML='<p style="color:var(--mut)">Map file board_map.json not found.</p>'});
+ fetch("board_map.json").then(r=>r.json()).then(m=>{S.map=m;const markup=Object.entries(m.paths).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${b}</title></path>`).join("");["map","map-overview"].forEach(id=>{const el=$(id);if(el){el.setAttribute("viewBox",`0 0 ${m.w} ${m.h}`);el.innerHTML=markup}});drawMap()}).catch(()=>{["map","map-overview"].forEach(id=>{const el=$(id);if(el)el.outerHTML='<p style="color:var(--mut)">Map file board_map.json not found.</p>'})});
  try{S.cube=JSON.parse(await txt("dash_cube.json"));drawCharts();$("ov-stats").innerHTML="<div><b>"+fmt(S.cube.total||S.cube.rows.reduce((a,r)=>a+r[5],0))+"</b><span>grouped complaints</span></div><div><b>"+S.cube.desc.length+"</b><span>complaint descriptors</span></div><div><b>"+Object.keys(S.map?.paths||{}).length+"</b><span>Community Boards</span></div>"}catch(e){$("flt").textContent="Historical chart data unavailable";$("ov-stats").innerHTML="<div><b>Unavailable</b><span>historical cube</span></div>"}
  live().catch(e=>{S.errs=[(e&&e.message)||"Live data could not be loaded"];drawDecision()});showPage("overview");
 })();
