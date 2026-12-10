@@ -67,12 +67,12 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;co
 .r1{grid-template-columns:minmax(260px,1.45fr) repeat(3,minmax(150px,1fr));gap:12px;margin-bottom:12px}
 .overview-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:12px}
 /* Overview composition: two stacked analysis cards on the left, standalone map on the right */
-.overview-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:12px;align-items:start}
+.overview-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.9fr);gap:12px;align-items:start;width:100%}
 .overview-left-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
-.overview-right-stack{min-width:0}
-.overview-analytics-card,.overview-response-card{min-width:0}
-@media(max-width:900px){.overview-layout{grid-template-columns:1fr}.overview-map-card #map-overview{height:300px}}
-@media(max-width:600px){.overview-layout{grid-template-columns:1fr}}
+.overview-right-stack{min-width:0;align-self:stretch}
+.overview-analytics-card,.overview-response-card,.overview-map-card{min-width:0}
+/* Keep the map beside both stacked cards on desktop/tablet; stack only on narrow phones. */
+@media(max-width:640px){.overview-layout{grid-template-columns:1fr}.overview-map-card #map-overview{height:300px}}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .card-head h2{margin:0}
 .muted{color:var(--mut);font-size:12px}.small{font-size:11px}
