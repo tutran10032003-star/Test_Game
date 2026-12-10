@@ -1092,13 +1092,15 @@ function handleBoardMapClick(e){
   const p=e.target.closest("path");if(!p)return;
   const b=p.dataset.b;
   if(S.sel===b){S.sel=null;S.f.b=null}else{S.sel=b;S.f.b=bor(b)}
+  $("bsel").value=S.f.b||"";
+  if($("ov-bsel"))$("ov-bsel").value=S.f.b||"";
   draw();
 }
 $("map").addEventListener("click",handleBoardMapClick);
 $("map-overview").addEventListener("click",handleBoardMapClick);
 $("bsel").onchange=e=>{S.f.b=(!e.target.value||e.target.value==="ALL")?null:e.target.value;S.sel=null;draw()};
-if($("ov-bsel"))$("ov-bsel").onchange=e=>{S.f.b=e.target.value||null;S.sel=null;draw()};
-$("reset").onclick=()=>{S.f={d:null,b:null,m:null,w:null,y:null};S.sel=null;$("bsel").value="";$("board-search").value="";draw()};
+if($("ov-bsel"))$("ov-bsel").onchange=e=>{S.f.b=e.target.value||null;S.sel=null;$("bsel").value=e.target.value||"";draw()};
+$("reset").onclick=()=>{S.f={d:null,b:null,m:null,w:null,y:null};S.sel=null;$("bsel").value="";if($("ov-bsel"))$("ov-bsel").value="";$("board-search").value="";draw()};
 $("refresh").onclick=live;
 
 function openActionBrief(){
