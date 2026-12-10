@@ -119,6 +119,9 @@ td{font-size:12px}
 @media(max-width:1250px){.app{grid-template-columns:178px minmax(0,1fr);gap:12px;padding:12px}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-card,.chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 1}.response-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.policy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;min-height:0;display:block;padding:12px}.side .brand-mark,.side h1,.side small{display:none}.side nav{display:flex;overflow-x:auto;gap:5px}.side nav a{white-space:nowrap}.r1{grid-template-columns:repeat(2,minmax(0,1fr))}.board-layout{grid-template-columns:1fr}.overview-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.app{padding:8px}.top{gap:7px}.updated{width:100%;order:3}.r1,.analytics-grid,.response-kpis,.status-grid,.policy-grid{grid-template-columns:1fr}.chart-card,.chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 1}.page-heading{align-items:flex-start;flex-direction:column}.page-heading select{width:100%}.overview-stats{grid-template-columns:repeat(3,1fr)}.overview-stats b{font-size:21px}.map-card #map{max-height:360px}.table-card input{width:100%;min-width:0}}
+
+/* Action Brief modal */
+.action-modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(25,38,27,.48)}.action-modal.open{display:flex}.action-modal-card{width:min(680px,96vw);max-height:88vh;overflow:auto;background:#fffdf5;border:1px solid var(--ln);border-radius:22px;padding:20px;box-shadow:0 20px 70px rgba(20,35,20,.28)}.action-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.action-modal-head h2{font-size:23px}.action-close{border:1px solid var(--ln);background:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer;color:var(--gd)}.action-intro{background:#edf3e4;border-radius:13px;padding:12px 14px;margin:14px 0;font-size:13px}.action-items{display:grid;gap:9px}.action-item{border:1px solid var(--ln);border-radius:13px;padding:12px}.action-item-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}.action-level{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:#f6e5d7;color:#874d2c}.action-level.high{background:#f8e4e0;color:#a24338}.action-level.medium{background:#f7efd9;color:#85601d}.action-level.watch{background:#e6f2dc;color:#3d7138}.action-item p{margin:5px 0 0;font-size:13px;color:var(--mut)}.action-modal-foot{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}@media(max-width:600px){.action-modal-card{padding:15px}.action-modal-foot .btn{flex:1}}
 </style></head><body><div id="bg" aria-hidden="true"></div>
 
 <div class="app">
@@ -191,6 +194,8 @@ td{font-size:12px}
 </section>
 </section>
 </main></div>
+<div class="action-modal" id="action-brief-modal" role="dialog" aria-modal="true" aria-labelledby="action-brief-title"><div class="action-modal-card"><div class="action-modal-head"><div><div class="muted small">RODENT WATCH · DAILY SUMMARY</div><h2 class="f" id="action-brief-title">Today's Action Brief</h2><p class="muted small" id="action-brief-date"></p></div><button class="action-close" id="action-brief-close" aria-label="Close">×</button></div><div id="action-brief-content"></div><div class="action-modal-foot"><button class="btn o" id="action-brief-dismiss">Close</button><button class="btn a" id="action-brief-details">View Details →</button></div></div></div>
+
 
 <script>
 (function(){const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let pointerX=.5,pointerY=.5;window.addEventListener("pointermove",e=>{pointerX=e.clientX/Math.max(1,innerWidth);pointerY=e.clientY/Math.max(1,innerHeight)},{passive:true});const bgHost=document.getElementById("bg"),bgCanvas=document.createElement("canvas");bgHost.appendChild(bgCanvas);const bctx=bgCanvas.getContext("2d");let bw=0,bh=0,dpr=1;function resizeBg(){dpr=Math.min(devicePixelRatio||1,2);bw=innerWidth;bh=innerHeight;bgCanvas.width=Math.round(bw*dpr);bgCanvas.height=Math.round(bh*dpr);bctx.setTransform(dpr,0,0,dpr,0,0)}resizeBg();const clouds=[{x:.24,y:.13,s:1.15,sp:.004},{x:.58,y:.09,s:.9,sp:.003},{x:.84,y:.17,s:1.25,sp:.0035}];const streetMice=[{x:.34,y:.915,dir:1,speed:.036,scale:.34,fur:"#b79779",ph:.3,pause:0},{x:.54,y:.905,dir:1,speed:.044,scale:.30,fur:"#9e8470",ph:1.9,pause:0},{x:.68,y:.922,dir:-1,speed:.032,scale:.32,fur:"#c4a384",ph:3.1,pause:0},{x:.83,y:.935,dir:-1,speed:.048,scale:.36,fur:"#cfa987",ph:4.5,pause:0}];  function roundRectPath(ctx, x, y, w, h, r){
@@ -555,7 +560,29 @@ $("map").addEventListener("click",e=>{const p=e.target.closest("path");if(!p)ret
 $("bsel").onchange=e=>{S.f.b=e.target.value||null;S.sel=null;draw()};
 $("reset").onclick=()=>{S.f={d:null,b:null,m:null,w:null,y:null};S.sel=null;$("board-search").value="";draw()};
 $("refresh").onclick=live;
-$("take").onclick=()=>showPage("response");
+function openActionBrief(){
+  const modal=$("action-brief-modal"),body=$("action-brief-content");if(!modal||!body)return;
+  $("action-brief-date").textContent="Latest available operational snapshot · "+(S.meta.end||"waiting for live data");
+  const D=S.dec;
+  if(S.errs?.length||!D){body.innerHTML='<div class="al"><b>Today’s recommendations are unavailable.</b><p>Live NYC 311 data or the operational planning inputs have not loaded successfully. Refresh the dashboard before relying on a plan.</p></div>';}
+  else{
+    const allocated=D.rows.filter(r=>r.crew),review=D.rows.filter(r=>r.man),waiting=D.rows.filter(r=>(r.lv>=1)&&!r.crew&&!r.man);
+    const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    let html='<div class="action-intro"><b>Decision support only.</b> These are suggested priorities based on the latest 7-day complaint counts, historical thresholds, weather and operational notes. A person must review and approve any deployment.</div>';
+    html+='<div class="response-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px"><div class="card"><span>Crews proposed</span><b>'+D.used+' / '+D.crews+'</b></div><div class="card"><span>Boards allocated</span><b>'+allocated.length+'</b></div><div class="card"><span>Manual review</span><b>'+review.length+'</b></div></div>';
+    if(allocated.length){html+='<h3 class="f" style="margin:12px 0 8px">Recommended actions</h3><div class="action-items">'+allocated.map(r=>'<div class="action-item"><div class="action-item-top"><span class="action-level '+(r.lv>=2?'high':'medium')+'">'+esc(LV[r.lv])+'</span><b>'+esc(r.id)+'</b><span class="muted small">'+r.c+' complaints · P90 '+r.p90+'</span></div><p>Consider a targeted inspection. Proposed allocation: '+r.need+' crew(s). '+esc(r.why)+'</p></div>').join("")+'</div>';}else{html+='<div class="al ok"><b>No crews are proposed today.</b> No monitored Board currently meets the allocation conditions after applying the decision rules.</div>';}
+    if(waiting.length)html+='<h3 class="f" style="margin:14px 0 7px">Priority but capacity unavailable</h3><div class="action-items">'+waiting.map(r=>'<div class="action-item"><b>'+esc(r.id)+'</b><p>'+esc(LV[r.lv])+' priority; needs '+r.need+' crew(s), but the shared crew limit prevents allocation.</p></div>').join("")+'</div>';
+    if(review.length)html+='<h3 class="f" style="margin:14px 0 7px">Needs manual review</h3><div class="action-items">'+review.map(r=>'<div class="action-item"><b>'+esc(r.id)+'</b><p>'+esc(r.why)+'</p></div>').join("")+'</div>';
+    html+='<p class="section-note">The operational Sheet includes illustrative coursework inputs. This dashboard does not dispatch crews or confirm field conditions.</p>';body.innerHTML=html;
+  }
+  modal.classList.add("open");
+}
+function closeActionBrief(){ $("action-brief-modal")?.classList.remove("open"); }
+$("take").onclick=openActionBrief;
+$("action-brief-close").onclick=closeActionBrief;$("action-brief-dismiss").onclick=closeActionBrief;
+$("action-brief-details").onclick=()=>{closeActionBrief();showPage("response")};
+$("action-brief-modal").addEventListener("click",e=>{if(e.target.id==="action-brief-modal")closeActionBrief()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeActionBrief()});
 $("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})};
 /* ---------- boot ---------- */
 (async()=>{
