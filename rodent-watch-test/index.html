@@ -440,7 +440,28 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 }
 
 /* Embedded assistant-only presentation: Pip is a companion, not a separate destination. */
-html.assistant-only,html.assistant-only body{background:#fffdf5!important;overflow:hidden!important}html.assistant-only .layout{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important}html.assistant-only .sidebar,html.assistant-only .side,html.assistant-only .topbar,html.assistant-only .mobile-nav,html.assistant-only #pipGuide,html.assistant-only #pipToggle,html.assistant-only #tourSpotlight,html.assistant-only #tourLabel,html.assistant-only .walking-guide,html.assistant-only .footer{display:none!important}html.assistant-only main,html.assistant-only .main{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}html.assistant-only .content{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}html.assistant-only .page{display:none!important}html.assistant-only #page-pip{display:block!important;min-height:100vh!important;padding:12px!important;margin:0!important}html.assistant-only #page-pip .page-head{display:none!important}html.assistant-only #page-pip .assistant{display:flex!important;flex-direction:column!important;gap:8px!important;margin:0!important}html.assistant-only #page-pip .pip-card{display:flex!important;align-items:center!important;padding:8px!important;gap:10px!important}html.assistant-only #page-pip .pip-portrait{width:76px!important;height:82px!important;flex:0 0 76px!important}html.assistant-only #page-pip .chat{min-height:0!important;height:calc(100vh - 118px)!important;display:flex!important;flex-direction:column!important}html.assistant-only #page-pip .messages{flex:1!important;min-height:130px!important;overflow:auto!important}html.assistant-only #page-pip .suggestions{gap:5px!important}html.assistant-only #page-pip .suggestions button{font-size:10px!important;padding:6px 8px!important}html.assistant-only #page-pip .chat-board-picker{padding:7px 10px!important}html.assistant-only #page-pip .chat-form{padding:8px!important}html.assistant-only #page-pip .chat-head{padding:9px 12px!important}
+html.assistant-only,html.assistant-only body{background:#fffdf5!important;overflow:hidden!important}html.assistant-only .layout{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important}html.assistant-only .sidebar,html.assistant-only .side,html.assistant-only .topbar,html.assistant-only .mobile-nav,html.assistant-only #pipGuide,html.assistant-only #pipToggle,html.assistant-only #tourSpotlight,html.assistant-only #tourLabel,html.assistant-only .walking-guide,html.assistant-only .footer{display:none!important}html.assistant-only main,html.assistant-only .main{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important}html.assistant-only .content{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}html.assistant-only .page{display:none!important}html.assistant-only #page-pip{display:block!important;min-height:100vh!important;padding:12px!important;margin:0!important}html.assistant-only #page-pip .page-head{display:none!important}html.assistant-only,html.assistant-only body{height:100%;min-height:0;overflow:hidden!important}
+html.assistant-only #page-pip{height:100dvh!important;min-height:0!important;padding:8px!important;overflow:hidden!important;box-sizing:border-box!important}
+html.assistant-only #page-pip .assistant{display:flex!important;flex-direction:column!important;gap:7px!important;margin:0!important;height:100%!important;min-height:0!important}
+html.assistant-only #page-pip .pip-card{display:flex!important;flex:0 0 68px!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;padding:6px 10px!important;gap:10px!important;min-height:0!important;overflow:hidden!important}
+html.assistant-only #page-pip .pip-portrait{width:54px!important;height:58px!important;flex:0 0 54px!important;margin:0!important}
+html.assistant-only #page-pip .pip-card>div:last-child{min-width:0!important}
+html.assistant-only #page-pip .pip-card h3{font-size:14px!important;margin:0 0 2px!important}
+html.assistant-only #page-pip .pip-card p{font-size:11px!important;line-height:1.25!important}
+html.assistant-only #page-pip .chat{display:flex!important;flex:1 1 0!important;flex-direction:column!important;height:auto!important;min-height:0!important;overflow:hidden!important;padding:0!important}
+html.assistant-only #page-pip .chat-head{flex:0 0 auto!important;padding:8px 11px!important}
+html.assistant-only #page-pip .chat-board-picker{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:6px!important;padding:6px 9px!important;min-width:0!important}
+html.assistant-only #page-pip .chat-board-picker label{font-size:10px!important;min-width:0!important}
+html.assistant-only #page-pip .chat-board-picker label span{display:block!important;margin:1px 0 0!important}
+html.assistant-only #page-pip .chat-board-picker select{flex:1 1 120px!important;width:100%!important;min-width:0!important;padding:6px 8px!important;font-size:12px!important}
+html.assistant-only #page-pip .messages{flex:1 1 0!important;height:auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:10px!important}
+html.assistant-only #page-pip .bubble{max-width:94%!important;padding:9px 11px!important;font-size:12px!important}
+html.assistant-only #page-pip .chat-form{display:flex!important;flex:0 0 auto!important;gap:7px!important;width:100%!important;min-width:0!important;padding:8px!important;box-sizing:border-box!important}
+html.assistant-only #page-pip .chat-form input{flex:1 1 0!important;width:0!important;min-width:0!important;height:42px!important;padding:9px 10px!important;font-size:16px!important;box-sizing:border-box!important}
+html.assistant-only #page-pip .chat-form button{flex:0 0 auto!important;min-height:42px!important;padding:0 13px!important;white-space:nowrap!important}
+html.assistant-only #page-pip .suggestions{display:flex!important;flex:0 0 auto!important;max-height:58px!important;overflow-y:auto!important;gap:5px!important;padding:0 8px 8px!important;box-sizing:border-box!important}
+html.assistant-only #page-pip .suggestions button{flex:0 0 auto!important;font-size:10px!important;padding:6px 8px!important;white-space:nowrap!important}
+html.assistant-only #tourSpotlight,html.assistant-only #tourSpotlight.active,html.assistant-only #tourLabel,html.assistant-only #pipGuide,html.assistant-only #pipToggle,html.assistant-only .walking-guide,html.assistant-only [data-tour]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 <script>if(new URLSearchParams(location.search).get("assistant")==="1")document.documentElement.classList.add("assistant-only");</script></head>
 <body>
@@ -1952,6 +1973,11 @@ document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", (
   const avatar = document.getElementById("pipAvatar");
   const spotlight = document.getElementById("tourSpotlight");
   const label = document.getElementById("tourLabel");
+
+  if (document.documentElement.classList.contains("assistant-only")) {
+    [guide, toggle, spotlight].forEach(el => { if (el) el.remove(); });
+    return;
+  }
 
   const steps = [
     {
