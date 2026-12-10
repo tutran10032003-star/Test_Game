@@ -998,3 +998,1096 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
     bh = window.innerHeight;
     bgCanvas.width = Math.round(bw * dpr);
     bgCanvas.height = Math.round(bh * dpr);
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeBg();
+
+  const clouds = [
+    {x: 0.24, y: 0.13, s: 1.15, sp: 0.004},
+    {x: 0.58, y: 0.09, s: 0.9, sp: 0.003},
+    {x: 0.84, y: 0.17, s: 1.25, sp: 0.0035}
+  ];
+
+  const streetMice = [
+    {x: 0.34, y: 0.915, dir: 1, speed: 0.036, scale: 0.34, fur: "#b79779", ph: 0.3, pause: 0},
+    {x: 0.54, y: 0.905, dir: 1, speed: 0.044, scale: 0.30, fur: "#9e8470", ph: 1.9, pause: 0},
+    {x: 0.68, y: 0.922, dir: -1, speed: 0.032, scale: 0.32, fur: "#c4a384", ph: 3.1, pause: 0},
+    {x: 0.83, y: 0.935, dir: -1, speed: 0.048, scale: 0.36, fur: "#cfa987", ph: 4.5, pause: 0}
+  ];
+
+  function roundRectPath(ctx, x, y, w, h, r){
+    const rr = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawCloud(ctx, cx, cy, scale){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    const grad = ctx.createLinearGradient(0, -28, 0, 24);
+    grad.addColorStop(0, "rgba(255, 252, 244, 0.92)");
+    grad.addColorStop(1, "rgba(255, 224, 188, 0.55)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(-34, 6, 22, 0, Math.PI*2);
+    ctx.arc(-8, -6, 30, 0, Math.PI*2);
+    ctx.arc(24, -2, 25, 0, Math.PI*2);
+    ctx.arc(46, 10, 18, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStreetMouse(ctx, m, t){
+    const px = m.x * bw;
+    const py = m.y * bh;
+    const moving = m.pause <= 0;
+    const cycle = t * 14 + m.ph;
+    const bob = moving ? Math.abs(Math.sin(cycle)) * 2.5 : 0;
+
+    ctx.save();
+    ctx.translate(px, py - bob);
+    ctx.scale(m.dir * m.scale, m.scale);
+
+    ctx.fillStyle = "rgba(38, 28, 20, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(0, 12 + bob, 22, 5.5, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#e8989c";
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-14, 4);
+    const wag = Math.sin(cycle * 0.6) * 5;
+    ctx.bezierCurveTo(-30, 6, -42, -6 + wag, -48, -14 + wag);
+    ctx.stroke();
+
+    ctx.fillStyle = "#eca1a4";
+    const step1 = moving ? Math.sin(cycle) * 4 : 0;
+    const step2 = moving ? -Math.sin(cycle) * 4 : 0;
+    ctx.beginPath();
+    ctx.ellipse(-7 + step1, 10, 5.5, 2.8, 0, 0, Math.PI*2);
+    ctx.ellipse(8 + step2, 10, 5.5, 2.8, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    const bodyGrad = ctx.createRadialGradient(-2, -4, 3, 0, 0, 20);
+    bodyGrad.addColorStop(0, "#f5e3cf");
+    bodyGrad.addColorStop(0.55, m.fur);
+    bodyGrad.addColorStop(1, "#7c624d");
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.ellipse(-2, 1, 16, 11.5, -0.08, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#faeee0";
+    ctx.beginPath();
+    ctx.ellipse(1, 5, 11, 5.5, 0, 0, Math.PI);
+    ctx.fill();
+
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.ellipse(14, -3, 11, 8.5, 0.12, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = m.fur;
+    ctx.beginPath();
+    ctx.arc(11, -11, 7.2, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#f4a7b2";
+    ctx.beginPath();
+    ctx.arc(11.5, -11, 4.6, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1b1c24";
+    ctx.beginPath();
+    ctx.arc(18, -4.5, 2.6, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(18.8, -5.3, 1.0, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#e67c8e";
+    ctx.beginPath();
+    ctx.arc(24.5, -2.5, 2.3, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function renderStreetBackdrop(t, dt){
+    const parX = (pointerX - 0.5) * -16;
+    const horizonY = bh * 0.74;
+
+    const sky = bctx.createLinearGradient(0, 0, 0, horizonY);
+    sky.addColorStop(0, "#5e9fd1");
+    sky.addColorStop(0.42, "#9ec8dc");
+    sky.addColorStop(0.78, "#f7d4a4");
+    sky.addColorStop(1, "#ffdfa8");
+    bctx.fillStyle = sky;
+    bctx.fillRect(0, 0, bw, bh);
+
+    const sunX = bw * 0.56 + parX * 0.25;
+    const sunY = bh * 0.34;
+    const sunGlow = bctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, bw * 0.42);
+    sunGlow.addColorStop(0, "rgba(255, 250, 224, 0.95)");
+    sunGlow.addColorStop(0.25, "rgba(255, 226, 165, 0.55)");
+    sunGlow.addColorStop(1, "rgba(255, 210, 150, 0)");
+    bctx.fillStyle = sunGlow;
+    bctx.fillRect(0, 0, bw, bh);
+
+    clouds.forEach(c => {
+      if(!reduced) c.x = (c.x + c.sp * dt) % 1.15;
+      drawCloud(bctx, (c.x - 0.08) * bw + parX * 0.3, c.y * bh, c.s);
+    });
+
+    // NYC Skyline & Empire State Silhouette
+    bctx.save();
+    bctx.translate(parX * 0.25, 0);
+    const towers = [
+      {x:0.32,w:0.06,h:0.24},{x:0.39,w:0.05,h:0.31},{x:0.46,w:0.045,h:0.42,spire:true},
+      {x:0.53,w:0.06,h:0.28},{x:0.61,w:0.07,h:0.34},{x:0.69,w:0.06,h:0.26}
+    ];
+    towers.forEach(tw => {
+      const tx = tw.x * bw, twW = tw.w * bw, twH = tw.h * bh;
+      bctx.fillStyle = "rgba(128, 134, 156, 0.45)";
+      bctx.fillRect(tx, horizonY - twH, twW, twH);
+      if(tw.spire){
+        bctx.fillRect(tx + twW*0.32, horizonY - twH - 22, twW*0.36, 22);
+        bctx.fillRect(tx + twW*0.47, horizonY - twH - 54, twW*0.06, 32);
+      }
+    });
+    bctx.restore();
+
+    // Cobblestone Street
+    const roadGrad = bctx.createLinearGradient(0, horizonY - 10, 0, bh);
+    roadGrad.addColorStop(0, "#d8b48e");
+    roadGrad.addColorStop(0.35, "#9c8774");
+    roadGrad.addColorStop(1, "#6b5d52");
+    bctx.fillStyle = roadGrad;
+    bctx.fillRect(0, horizonY - 6, bw, bh - horizonY + 6);
+
+    const rows = 13;
+    for(let r = 0; r < rows; r++){
+      const p0 = r / rows;
+      const p1 = (r + 1) / rows;
+      const y0 = horizonY + Math.pow(p0, 1.45) * (bh - horizonY);
+      const y1 = horizonY + Math.pow(p1, 1.45) * (bh - horizonY);
+      const rowH = Math.max(3, y1 - y0 - 2);
+      const cols = Math.max(10, Math.round(28 - p0 * 14));
+      const colW = bw / cols;
+      for(let c = -1; c <= cols; c++){
+        const offset = (r % 2) * (colW * 0.5);
+        const sx = c * colW + offset + parX * (0.2 + p0 * 0.8);
+        const shade = ((r * 7 + c * 13) % 5);
+        const stoneColors = [
+          "rgba(128,112,98,0.48)",
+          "rgba(154,136,118,0.42)",
+          "rgba(104,92,82,0.52)",
+          "rgba(176,154,130,0.38)",
+          "rgba(116,102,90,0.46)"
+        ];
+        bctx.fillStyle = stoneColors[shade];
+        roundRectPath(bctx, sx + 1.5, y0 + 1, colW - 3, rowH, 4);
+        bctx.fill();
+      }
+    }
+
+    // Left NYC Café Brownstone & Striped Awning
+    bctx.save();
+    bctx.translate(parX * 0.85, 0);
+    const leftW = Math.max(220, bw * 0.25);
+    const bldgGrad = bctx.createLinearGradient(0, 0, leftW, 0);
+    bldgGrad.addColorStop(0, "#9b5642");
+    bldgGrad.addColorStop(0.75, "#bc6e52");
+    bldgGrad.addColorStop(1, "#874836");
+    bctx.fillStyle = bldgGrad;
+    bctx.fillRect(-20, bh * 0.04, leftW + 20, bh * 0.78);
+
+    const awnY = bh * 0.47;
+    const awnW = leftW + 18;
+    bctx.fillStyle = "#2d4c3e";
+    roundRectPath(bctx, 16, awnY - 26, awnW - 24, 24, 5);
+    bctx.fill();
+    bctx.fillStyle = "#f9e3a8";
+    bctx.font = "800 14px Manrope, sans-serif";
+    bctx.fillText("CAFÉ · BISTRO", 34, awnY - 10);
+
+    const stripes = 9;
+    const sw = awnW / stripes;
+    for(let s = 0; s < stripes; s++){
+      bctx.fillStyle = s % 2 === 0 ? "#c85244" : "#f7ebd6";
+      bctx.beginPath();
+      bctx.moveTo(s * sw, awnY);
+      bctx.lineTo((s + 1) * sw, awnY);
+      bctx.lineTo((s + 1) * sw + 10, awnY + 36);
+      bctx.lineTo(s * sw + 10, awnY + 36);
+      bctx.closePath();
+      bctx.fill();
+      bctx.beginPath();
+      bctx.arc(s * sw + 10 + sw/2, awnY + 36, sw/2, 0, Math.PI);
+      bctx.fill();
+    }
+
+    const cafeGlow = bctx.createLinearGradient(0, awnY + 36, 0, bh * 0.76);
+    cafeGlow.addColorStop(0, "#ffdf94");
+    cafeGlow.addColorStop(1, "#e89848");
+    bctx.fillStyle = cafeGlow;
+    roundRectPath(bctx, 24, awnY + 42, leftW - 32, bh * 0.27, 8);
+    bctx.fill();
+    bctx.restore();
+
+    // Right Vintage Streetlamp
+    bctx.save();
+    bctx.translate(parX * 0.55, 0);
+    const lampX = bw * 0.93;
+    bctx.fillStyle = "#2b3834";
+    bctx.fillRect(lampX - 4, bh * 0.36, 8, bh * 0.48);
+    const lampGlow = bctx.createRadialGradient(lampX, bh * 0.34, 4, lampX, bh * 0.34, 56);
+    lampGlow.addColorStop(0, "rgba(255, 244, 190, 0.95)");
+    lampGlow.addColorStop(0.5, "rgba(255, 200, 110, 0.45)");
+    lampGlow.addColorStop(1, "rgba(255, 190, 90, 0)");
+    bctx.fillStyle = lampGlow;
+    bctx.beginPath();
+    bctx.arc(lampX, bh * 0.34, 56, 0, Math.PI*2);
+    bctx.fill();
+    bctx.restore();
+
+    streetMice.forEach(m => {
+      if(!reduced){
+        if(m.pause > 0){
+          m.pause -= dt;
+        }else{
+          m.x += m.dir * m.speed * dt;
+          if(m.x > 0.88){ m.dir = -1; m.pause = 0.7; }
+          if(m.x < 0.28){ m.dir = 1; m.pause = 0.7; }
+        }
+      }
+      drawStreetMouse(bctx, m, t);
+    });
+  }
+
+  /* Pip mascot renderer */
+  function createIllustratedPip(containerId, baseScale){
+    const host = document.getElementById(containerId);
+    if(!host) return null;
+    const canvas = document.createElement("canvas");
+    host.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+
+    function resize(){
+      const d = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, host.clientWidth);
+      const h = Math.max(1, host.clientHeight);
+      canvas.width = Math.round(w * d);
+      canvas.height = Math.round(h * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    resize();
+
+    function draw(t, isGuide){
+      const w = Math.max(1, host.clientWidth);
+      const h = Math.max(1, host.clientHeight);
+      ctx.clearRect(0, 0, w, h);
+
+      const walking = isGuide && window.pipIsTouring === true;
+      const cycle = t * (walking ? 11.5 : 3.2);
+      const bounce = walking ? Math.abs(Math.sin(cycle)) * 8 : Math.sin(cycle) * 2.5;
+      const tilt = walking ? Math.sin(cycle) * 0.055 : Math.sin(t * 1.4) * 0.02;
+
+      const blinkCycle = (t % 3.6);
+      const isBlinking = blinkCycle > 3.44;
+      const lookX = Math.max(-3.2, Math.min(3.2, (pointerX - 0.35) * 7));
+      const lookY = Math.max(-2.5, Math.min(2.5, (pointerY - 0.5) * 5));
+
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.58 - bounce);
+      const sc = (Math.min(w / 245, h / 295)) * (baseScale || 1.0);
+      ctx.scale(sc, sc);
+
+      ctx.fillStyle = "rgba(26, 38, 30, 0.26)";
+      ctx.beginPath();
+      ctx.ellipse(0, 114 + bounce * 0.7, 52 - bounce * 0.4, 11, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      const faceDir = (isGuide && window.pipPointDir < 0) ? -1 : 1;
+      ctx.scale(faceDir, 1);
+      ctx.rotate(tilt);
+
+      // Tail
+      ctx.save();
+      const tailWag = Math.sin(cycle * 0.75) * 9;
+      ctx.strokeStyle = "#e8949e";
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-26, 68);
+      ctx.bezierCurveTo(-68, 76, -86, 36 + tailWag, -66, 12 + tailWag);
+      ctx.stroke();
+      ctx.restore();
+
+      // Backpack
+      ctx.fillStyle = "#7a5238";
+      roundRectPath(ctx, -46, 8, 30, 48, 12);
+      ctx.fill();
+      ctx.fillStyle = "#966747";
+      roundRectPath(ctx, -44, 10, 24, 22, 9);
+      ctx.fill();
+
+      // Feet
+      const leftStepY = walking ? Math.max(0, Math.sin(cycle)) * 12 : 0;
+      const rightStepY = walking ? Math.max(0, -Math.sin(cycle)) * 12 : 0;
+      const leftStepX = walking ? Math.cos(cycle) * 8 : 0;
+      const rightStepX = walking ? -Math.cos(cycle) * 8 : 0;
+
+      ctx.fillStyle = "#e69a9e";
+      ctx.beginPath();
+      ctx.ellipse(-16 + leftStepX, 102 - leftStepY, 17, 9.5, -0.08, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "#f2abb0";
+      ctx.beginPath();
+      ctx.ellipse(18 + rightStepX, 104 - rightStepY, 18, 10, 0.08, 0, Math.PI*2);
+      ctx.fill();
+
+      // Torso & Belly
+      const furGrad = ctx.createRadialGradient(6, 24, 8, 0, 38, 56);
+      furGrad.addColorStop(0, "#f5dfc6");
+      furGrad.addColorStop(0.55, "#cfa47e");
+      furGrad.addColorStop(1, "#966d4e");
+      ctx.fillStyle = furGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 46, 38, 46, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff3e2";
+      ctx.beginPath();
+      ctx.ellipse(6, 50, 24, 34, 0.06, 0, Math.PI*2);
+      ctx.fill();
+
+      // Ranger Vest
+      ctx.fillStyle = "#4d7856";
+      ctx.beginPath();
+      ctx.moveTo(-26, 12);
+      ctx.quadraticCurveTo(-38, 46, -28, 76);
+      ctx.lineTo(-4, 76);
+      ctx.lineTo(-4, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(26, 12);
+      ctx.quadraticCurveTo(38, 46, 28, 76);
+      ctx.lineTo(12, 76);
+      ctx.lineTo(12, 16);
+      ctx.closePath();
+      ctx.fill();
+
+      // Left Arm
+      ctx.save();
+      ctx.translate(-30, 22);
+      const leftArmRot = walking ? Math.sin(cycle + Math.PI) * 0.45 : Math.sin(t * 2.2) * 0.12;
+      ctx.rotate(leftArmRot);
+      ctx.fillStyle = "#cfa47e";
+      roundRectPath(ctx, -9, 0, 16, 34, 8);
+      ctx.fill();
+      ctx.fillStyle = "#f7dec4";
+      ctx.beginPath();
+      ctx.arc(-1, 35, 8.5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+
+      // Ears
+      ctx.save();
+      ctx.translate(-42, -56);
+      ctx.rotate(-0.22);
+      ctx.fillStyle = "#b98d69";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 31, 35, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "#f3a2b0";
+      ctx.beginPath();
+      ctx.ellipse(2, 2, 22, 25, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(46, -54);
+      ctx.rotate(0.24);
+      ctx.fillStyle = "#cfa47e";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 33, 37, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "#f7b0bc";
+      ctx.beginPath();
+      ctx.ellipse(-2, 2, 23, 27, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+
+      // Head
+      const headGrad = ctx.createRadialGradient(8, -32, 10, 0, -24, 54);
+      headGrad.addColorStop(0, "#fae7d2");
+      headGrad.addColorStop(0.65, "#d6ab84");
+      headGrad.addColorStop(1, "#a67b58");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.ellipse(2, -26, 46, 41, 0.04, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff4e4";
+      ctx.beginPath();
+      ctx.ellipse(10, -13, 31, 21, 0.05, 0, Math.PI*2);
+      ctx.fill();
+
+      // Smile & Teeth
+      ctx.fillStyle = "#7c2938";
+      ctx.beginPath();
+      ctx.arc(12, -8, 15, 0.08 * Math.PI, 0.92 * Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#f2798d";
+      ctx.beginPath();
+      ctx.ellipse(12, 2, 8.5, 4.5, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      roundRectPath(ctx, 8, -7.5, 4.2, 5.2, 1.2);
+      ctx.fill();
+      roundRectPath(ctx, 12.6, -7.5, 4.2, 5.2, 1.2);
+      ctx.fill();
+
+      // Nose
+      ctx.fillStyle = "#e67c8e";
+      ctx.beginPath();
+      ctx.ellipse(14, -18, 6.8, 4.8, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      // Eyes
+      [{x: -6, y: -31, rx: 11.5, ry: 13.5},{x: 24, y: -30, rx: 10.8, ry: 13.0}].forEach(eye => {
+        if(isBlinking){
+          ctx.strokeStyle = "#4d3627";
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(eye.x, eye.y + 2, eye.rx * 0.85, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+        }else{
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(eye.x, eye.y, eye.rx, eye.ry, 0, 0, Math.PI*2);
+          ctx.fill();
+
+          const ix = eye.x + lookX * 0.7;
+          const iy = eye.y + lookY * 0.7;
+          ctx.fillStyle = "#8a4d1c";
+          ctx.beginPath();
+          ctx.ellipse(ix, iy, 7.2, 8.8, 0, 0, Math.PI*2);
+          ctx.fill();
+
+          ctx.fillStyle = "#141318";
+          ctx.beginPath();
+          ctx.ellipse(ix, iy, 4.2, 5.2, 0, 0, Math.PI*2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ix - 2.6, iy - 3.4, 2.7, 0, Math.PI*2);
+          ctx.arc(ix + 2.5, iy + 2.4, 1.3, 0, Math.PI*2);
+          ctx.fill();
+        }
+      });
+
+      // Cap
+      ctx.save();
+      ctx.translate(2, -58);
+      ctx.rotate(-0.06);
+      ctx.fillStyle = "#5b6e4a";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 29, 16, 0, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#39472e";
+      ctx.beginPath();
+      ctx.ellipse(12, 1, 25, 6.5, 0.08, -0.2, Math.PI * 1.15);
+      ctx.fill();
+      ctx.restore();
+
+      // Right Arm pointing/waving
+      ctx.save();
+      ctx.translate(30, 20);
+      const armAngle = walking
+        ? -1.85 + Math.sin(t * 7.5) * 0.14
+        : -0.95 + Math.sin(t * 4.2) * 0.28;
+      ctx.rotate(armAngle);
+      ctx.fillStyle = "#cfa47e";
+      roundRectPath(ctx, -7, -4, 15, 34, 7.5);
+      ctx.fill();
+      ctx.fillStyle = "#fae4cc";
+      ctx.beginPath();
+      ctx.arc(0.5, 33, 9.5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    return {resize, draw};
+  }
+
+  const guidePip = createIllustratedPip("pipAvatar", 0.96);
+  const portraitPip = createIllustratedPip("pipPortrait", 0.96);
+
+  let last = performance.now(), t = 0, running = true;
+  function frame(now){
+    if(!running) return;
+    if(document.hidden){ last = now; requestAnimationFrame(frame); return; }
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    t += dt;
+    if(window.pipHappyPulse > 0) window.pipHappyPulse = Math.max(0, window.pipHappyPulse - dt);
+
+    renderStreetBackdrop(t, dt);
+    if(guidePip) guidePip.draw(t, true);
+    if(portraitPip) portraitPip.draw(t, false);
+
+    requestAnimationFrame(frame);
+  }
+
+  function handleResize(){
+    resizeBg();
+    if(guidePip) guidePip.resize();
+    if(portraitPip) portraitPip.resize();
+  }
+
+  window.addEventListener("resize", handleResize);
+  setTimeout(handleResize, 120);
+  requestAnimationFrame(frame);
+})();
+
+/* ============================================================================
+2. POWER BI-STYLE INTERACTIVE DATA ENGINE & CROSS-FILTERING STATE
+   ============================================================================ */
+const RAW_DATA = {
+  totalRecords: 246192,
+  residentialBoards: 59,
+  months: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  monthValues: [15995, 14762, 18825, 20185, 24527, 25555, 26628, 26612, 23462, 21231, 16210, 12200],
+  types: ["Rat sighting","Condition attracting rodents","Signs of rodents","Mouse sighting","Rodent bite"],
+  typeValues: [155577, 46094, 26984, 17481, 56],
+  weekdays: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+  weekdayAvg: [114.2, 113.0, 109.2, 105.8, 96.6, 69.6, 73.5],
+  boroughs: ["BROOKLYN","MANHATTAN","BRONX","QUEENS","STATEN ISLAND"],
+  boroughShares: {
+    "MANHATTAN": 0.262,
+    "BROOKLYN": 0.368,
+    "QUEENS": 0.173,
+    "BRONX": 0.162,
+    "STATEN ISLAND": 0.035
+  },
+  baselineWindow: "105 Monday–Sunday weeks ending 01 Dec 2024–29 Nov 2026; first week starts 25 Nov 2024",
+  // Historical baseline rows are loaded from the validated CSV by rodent-watch-enhancements.js.
+  // Operational assumptions and crew capacity must come only from the published Sheet.
+  boards: []
+};
+
+const filterState = {month: null, type: null, borough: null, weekday: null, board: null};
+// A Board selection temporarily narrows the Borough. Remember the user's prior
+// Borough filter so deselecting the Board restores it instead of leaving a stale filter.
+let boardFilterPreviousBorough = null;
+let boardFilterHasPreviousBorough = false;
+
+function clearBoardSelection(restorePreviousBorough){
+  if(restorePreviousBorough && filterState.board && boardFilterHasPreviousBorough){
+    filterState.borough = boardFilterPreviousBorough;
+  }
+  filterState.board = null;
+  boardFilterPreviousBorough = null;
+  boardFilterHasPreviousBorough = false;
+}
+
+function toggleFilter(key, value){
+  window.pipHappyPulse = 1.2;
+  if(key === "board"){
+    if(filterState.board === value){
+      clearBoardSelection(true);
+    }else{
+      if(!filterState.board){
+        boardFilterPreviousBorough = filterState.borough;
+        boardFilterHasPreviousBorough = true;
+      }
+      filterState.board = value;
+      const found = RAW_DATA.boards.find(b => b.board === value);
+      if(found) filterState.borough = found.borough;
+    }
+  }else if(key === "borough"){
+    filterState.borough = filterState.borough === value ? null : value;
+    clearBoardSelection(false);
+  }else{
+    filterState[key] = filterState[key] === value ? null : value;
+  }
+  applyCrossFilters();
+}
+
+function resetAllFilters(){
+  filterState.month = null;
+  filterState.type = null;
+  filterState.borough = null;
+  filterState.weekday = null;
+  filterState.board = null;
+  boardFilterPreviousBorough = null;
+  boardFilterHasPreviousBorough = false;
+  const searchEl = document.getElementById("boardSearch");
+  if(searchEl) searchEl.value = "";
+  applyCrossFilters();
+}
+
+document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+
+const globalMonthSel = document.getElementById("globalMonthSelect");
+RAW_DATA.months.forEach(m => {
+  const opt = document.createElement("option");
+  opt.value = m;
+  opt.textContent = "Month: " + m;
+  globalMonthSel.appendChild(opt);
+});
+globalMonthSel.addEventListener("change", e => {
+  filterState.month = e.target.value === "All" ? null : e.target.value;
+  applyCrossFilters();
+});
+
+const globalBoroughSel = document.getElementById("globalBoroughSelect");
+globalBoroughSel.addEventListener("change", e => {
+  filterState.borough = e.target.value === "All" ? null : e.target.value;
+  clearBoardSelection(false);
+  applyCrossFilters();
+});
+
+const boardBoroughSel = document.getElementById("boroughFilter");
+if(boardBoroughSel) boardBoroughSel.addEventListener("change", e => {
+  filterState.borough = e.target.value === "All" ? null : e.target.value;
+  clearBoardSelection(false);
+  applyCrossFilters();
+});
+
+const boardSearchEl = document.getElementById("boardSearch");
+if(boardSearchEl) boardSearchEl.addEventListener("input", () => applyCrossFilters());
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + name));
+  document.querySelectorAll("[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
+
+/* ============================================================================
+3. CHART.JS VISUALS WITH CLICK-TO-CROSS-FILTER HANDLERS
+   ============================================================================ */
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.color = "#4e5e50";
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.boxWidth = 8;
+
+const charts = {};
+
+function initCharts(){
+  charts.monthly = new Chart(document.getElementById("monthlyChart"), {
+    type: "line",
+    data: {
+      labels: RAW_DATA.months,
+      datasets: [{
+        data: [...RAW_DATA.monthValues],
+        borderColor: "#5c8549",
+        backgroundColor: "rgba(92, 133, 73, 0.25)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        pointBackgroundColor: "#486e37"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (_, elements) => {
+        if(elements.length) toggleFilter("month", RAW_DATA.months[elements[0].index]);
+      },
+      plugins: {
+        legend: {display:false},
+        tooltip: {callbacks: {label: c => c.raw.toLocaleString() + " complaints (click to filter)"}}
+      },
+      scales: {
+        x: {grid:{display:false}, ticks:{font:{size:10}}},
+        y: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}, ticks:{font:{size:10}}}
+      }
+    }
+  });
+
+  charts.type = new Chart(document.getElementById("typeChart"), {
+    type: "doughnut",
+    data: {
+      labels: RAW_DATA.types,
+      datasets: [{
+        data: [...RAW_DATA.typeValues],
+        backgroundColor: ["#5c8549","#8fb37d","#d9bc79","#7da1a8","#c97666"],
+        borderWidth: 3,
+        borderColor: "#f7f1e6",
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "60%",
+      onClick: (_, elements) => {
+        if(elements.length) toggleFilter("type", RAW_DATA.types[elements[0].index]);
+      },
+      plugins: {
+        legend: {position:"right", labels:{font:{size:11}, padding:10}},
+        tooltip: {callbacks: {label: c => c.label + ": " + c.raw.toLocaleString()}}
+      }
+    }
+  });
+
+  const initialBoroughVals = RAW_DATA.boroughs.map(b => Math.round(RAW_DATA.totalRecords * RAW_DATA.boroughShares[b]));
+  charts.borough = new Chart(document.getElementById("boroughChart"), {
+    type: "bar",
+    data: {
+      labels: RAW_DATA.boroughs.map(b => b === "STATEN ISLAND" ? "STATEN ISL." : b),
+      datasets: [{
+        data: initialBoroughVals,
+        backgroundColor: "#699156",
+        borderRadius: 7,
+        maxBarThickness: 22
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (_, elements) => {
+        if(elements.length) toggleFilter("borough", RAW_DATA.boroughs[elements[0].index]);
+      },
+      plugins: {
+        legend: {display:false},
+        tooltip: {callbacks: {label: c => c.raw.toLocaleString() + " complaints (click to filter)"}}
+      },
+      scales: {
+        x: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}, ticks:{font:{size:10}}},
+        y: {grid:{display:false}, ticks:{font:{size:10, weight:"bold"}}}
+      }
+    }
+  });
+
+  charts.season = new Chart(document.getElementById("seasonChart"), {
+    type: "bar",
+    data: {
+      labels: RAW_DATA.months,
+      datasets: [{
+        data: [...RAW_DATA.monthValues],
+        backgroundColor: "#5c8549",
+        borderRadius: 6,
+        maxBarThickness: 30
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (_, elements) => {
+        if(elements.length) toggleFilter("month", RAW_DATA.months[elements[0].index]);
+      },
+      plugins: {legend: {display:false}},
+      scales: {x: {grid:{display:false}}, y: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}}}
+    }
+  });
+
+  charts.weekday = new Chart(document.getElementById("weekdayChart"), {
+    type: "bar",
+    data: {
+      labels: RAW_DATA.weekdays,
+      datasets: [{
+        data: [...RAW_DATA.weekdayAvg],
+        backgroundColor: "#7ea56d",
+        borderRadius: 6,
+        maxBarThickness: 32
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (_, elements) => {
+        if(elements.length) toggleFilter("weekday", RAW_DATA.weekdays[elements[0].index]);
+      },
+      plugins: {legend: {display:false}},
+      scales: {x: {grid:{display:false}}, y: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}}}
+    }
+  });
+
+  if (document.getElementById("crewChart")) charts.crew = new Chart(document.getElementById("crewChart"), {
+    type: "bar",
+    data: {
+      labels: RAW_DATA.boards.map(b => b.board),
+      datasets: [{
+        data: RAW_DATA.boards.map(b => b.p90),
+        backgroundColor: "#5c8549",
+        borderRadius: 6,
+        maxBarThickness: 32
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      onClick: (_, elements) => {
+        if(elements.length) toggleFilter("board", RAW_DATA.boards[elements[0].index].board);
+      },
+      plugins: {legend: {display:false}},
+      scales: {x: {grid:{display:false}, ticks:{font:{size:10}}}, y: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}}}
+    }
+  });
+}
+
+function applyCrossFilters(){
+  // Do not display legacy estimated intersections or illustrative operational rows.
+  // rodent-watch-enhancements.js replaces this with evidence-backed filtering after load.
+  const loadingIds=["kpiRecords","kpiOpBoards","bKpiCount","bKpiSites","bKpiCrews","bKpiAge"];
+  loadingIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});
+  ["respSites","respBoards","respCrews"].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.textContent="Loading validated Sheet data…";
+  });
+  const note=document.getElementById("kpiRecordsNote");
+  if(note)note.textContent="Loading validated historical evidence…";
+  const boardRows=document.getElementById("boardRows");
+  if(boardRows)boardRows.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px">Loading validated historical evidence…</td></tr>';
+  const fieldRows=document.getElementById("fieldRows");
+  if(fieldRows)fieldRows.innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px">Loading operational Sheet…</td></tr>';
+  const alerts=document.getElementById("dynamicAlerts");
+  if(alerts)alerts.innerHTML='<div class="alert"><div>i</div><div><b>Loading data sources</b>Historical evidence and operational Sheet values are being validated.</div></div>';
+}
+
+document.querySelectorAll("#categoryKpis .kpi").forEach(card => {
+  card.addEventListener("click", () => toggleFilter("type", card.dataset.type));
+});
+
+initCharts();
+applyCrossFilters();
+
+/* Ask Pip Chat Assistant */
+const messages = document.getElementById("messages");
+function renderPipAnswer(source){
+  const root=document.createElement("div");root.className="pip-answer";
+  const safeInline=(value)=>value.replace(/\\\*/g,"*").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/" /g,"&quot; ").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^\`]+)`/g,"<code>$1</code>");
+  const lines=String(source||"").replace(/\r/g,"").split("\n");
+  let list=null;
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i].trim();
+    if(!line){list=null;continue;}
+    const chart=line.match(/^\[\[bar:\s*(.+?)\]\]$/i);
+    if(chart){
+      const rows=[];let j=i+1;
+      for(;j<lines.length&&!/^\[\[\/bar\]\]$/i.test(lines[j].trim());j++){
+        const m=lines[j].match(/^\s*(.+?)\s*\|\s*([\d,.]+)\s*(%?)\s*$/);
+        if(m){const value=Number(m[2].replace(/,/g,""));if(Number.isFinite(value))rows.push({label:m[1],value,suffix:m[3]||""});}
+      }
+      if(rows.length>=2){
+        const max=Math.max(...rows.map(r=>r.value),1);
+        const card=document.createElement("section");card.className="pip-mini-chart";
+        const title=document.createElement("div");title.className="pip-chart-title";title.textContent=chart[1];card.appendChild(title);
+        rows.slice(0,5).forEach(row=>{
+          const item=document.createElement("div");item.className="pip-chart-row";
+          const head=document.createElement("div");head.className="pip-chart-head";
+          const name=document.createElement("span");name.textContent=row.label;
+          const val=document.createElement("strong");val.textContent=row.value.toLocaleString("en-US")+row.suffix;
+          head.append(name,val);
+          const track=document.createElement("div");track.className="pip-chart-track";
+          const fill=document.createElement("div");fill.className="pip-chart-fill";fill.style.width=Math.max(2,row.value/max*100)+"%";track.appendChild(fill);
+          item.append(head,track);card.appendChild(item);
+        });
+        root.appendChild(card);i=j;list=null;continue;
+      }
+    }
+    const h=line.match(/^#{1,3}\s+(.+)$/);
+    const bullet=line.match(/^(?:[-*]|\d+[.)])\s+(.+)$/);
+    if(h){const el=document.createElement("h3");el.innerHTML=safeInline(h[1]);root.appendChild(el);list=null;continue;}
+    if(bullet){if(!list){list=document.createElement("ul");root.appendChild(list);}const li=document.createElement("li");li.innerHTML=safeInline(bullet[1]);list.appendChild(li);continue;}
+    list=null;
+    if(/^note:|^important:/i.test(line)){const el=document.createElement("div");el.className="pip-note";el.innerHTML=safeInline(line);root.appendChild(el);continue;}
+    const p=document.createElement("p");p.innerHTML=safeInline(line);root.appendChild(p);
+  }
+  return root;
+}
+function addMessage(t, who){
+  const d = document.createElement("div");
+  d.className = "bubble " + (who === "user" ? "usermsg" : "pipmsg");
+  if(who === "user") d.textContent=t;
+  else d.appendChild(renderPipAnswer(t));
+  messages.appendChild(d);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// Fallback so a failed load of rodent-watch-enhancements.js shows a clear message instead of "askPip is not defined".
+window.askPip = function(){ addMessage("Pip is unavailable because rodent-watch-enhancements.js did not load. Reload the page.", "pip"); };
+// Cloudflare Worker that forwards Pip questions to Gemini (the API key stays in the Worker secret).
+const PIP_WORKER_URL = "https://misty-dream-be18.tutran10032003.workers.dev/";
+// Pip's current data-backed implementation (askPip) is provided by rodent-watch-enhancements.js.
+document.getElementById("chatForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const i = document.getElementById("chatInput");
+  askPip(i.value);
+  i.value = "";
+});
+document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => askPip(b.dataset.q)));
+
+/* Walking Tour: Pip moves across screen & points at charts */
+(function(){
+  const guide = document.getElementById("pipGuide");
+  const title = document.getElementById("pipGuideTitle");
+  const copy = document.getElementById("pipGuideText");
+  const start = document.getElementById("tourStart");
+  const later = document.getElementById("tourLater");
+  const toggle = document.getElementById("pipToggle");
+  const avatar = document.getElementById("pipAvatar");
+  const spotlight = document.getElementById("tourSpotlight");
+  const label = document.getElementById("tourLabel");
+
+  const steps = [
+    {
+      page: "overview",
+      focusId: "overviewKpis",
+      title: "1 · City Operations KPIs",
+      text: "Look up here! These 4 KPI cards summarize all 246,192 historical records and update automatically whenever you filter a chart.",
+      label: "Step 1 of 5 · Key Performance Indicators",
+      pos: {left: "255px", bottom: "26px", flip: false, dir: 1}
+    },
+    {
+      page: "overview",
+      focusId: "panel-monthly",
+      title: "2 · Interactive Cross-Filtering",
+      text: "Click any point on Complaints Trend or slice in Complaint Types—all visuals update immediately, and you can reset anytime with the green Reset Data button!",
+      label: "Step 2 of 5 · Power BI Cross-Filtering",
+      pos: {left: "48vw", bottom: "22px", flip: true, dir: -1}
+    },
+    {
+      page: "analytics",
+      focusId: "categoryKpis",
+      title: "3 · Complaint Analytics",
+      text: "Here we break down Rat Sightings (155,577) vs. Mouse Sightings and weekday trends. Peak complaints happen in July and August!",
+      label: "Step 3 of 5 · Historical Analytics",
+      pos: {left: "265px", bottom: "24px", flip: false, dir: 1}
+    },
+    {
+      page: "boards",
+      focusId: "page-boards",
+      title: "4 · Community Board Register",
+      text: "Click any Community Board row—like Brooklyn 03 or Staten Island 01—to inspect sensitive sites and crew readiness.",
+      label: "Step 4 of 5 · Board Monitoring",
+      pos: {left: "46vw", bottom: "22px", flip: true, dir: -1}
+    },
+    {
+      page: "response",
+      focusId: "page-response",
+      title: "5 · Response Planning",
+      text: "Supervisors review crew availability and policy rules here before dispatching field teams. Ready to explore?",
+      label: "Step 5 of 5 · Decision Support",
+      pos: {left: "255px", bottom: "18px", flip: false, dir: 1}
+    }
+  ];
+
+  let step = -1;
+
+  function clearFocus(){
+    document.querySelectorAll(".tour-focus").forEach(el => el.classList.remove("tour-focus"));
+  }
+
+  function say(t, txt, actions){
+    title.textContent = t;
+    copy.textContent = txt;
+    const box = guide.querySelector(".guide-actions");
+    box.innerHTML = "";
+    (actions || []).forEach(a => {
+      const b = document.createElement("button");
+      b.textContent = a.label;
+      b.className = a.primary ? "primary" : "";
+      b.addEventListener("click", a.run);
+      box.appendChild(b);
+    });
+  }
+
+  function positionPip(leftVal, bottomVal, flip, pointDir){
+    window.pipPointDir = pointDir || 1;
+    if(window.innerWidth < 760){
+      guide.style.left = "6px";
+      guide.style.bottom = "68px";
+      guide.classList.remove("flip-bubble");
+      return;
+    }
+    guide.style.left = leftVal;
+    guide.style.bottom = bottomVal;
+    guide.classList.toggle("flip-bubble", !!flip);
+  }
+
+  function finish(){
+    step = -1;
+    window.pipIsTouring = false;
+    clearFocus();
+    spotlight.classList.remove("active");
+    hide();
+  }
+
+  function next(){
+    step++;
+    if(step >= steps.length){
+      finish();
+      return;
+    }
+    window.pipIsTouring = true;
+    const v = steps[step];
+    showPage(v.page);
+    clearFocus();
+    const targetEl = document.getElementById(v.focusId);
+    if(targetEl) targetEl.classList.add("tour-focus");
+
+    positionPip(v.pos.left, v.pos.bottom, v.pos.flip, v.pos.dir);
+    spotlight.classList.add("active");
+    label.textContent = v.label;
+
+    say(v.title, v.text, [
+      {label: step === steps.length - 1 ? "Finish Tour ✓" : "Next Stop ▶", primary: true, run: next},
+      {label: "Exit", run: finish}
+    ]);
+  }
+
+  function hide(){
+    window.pipIsTouring = false;
+    clearFocus();
+    guide.style.display = "none";
+    toggle.style.display = "inline-flex";
+    spotlight.classList.remove("active");
+  }
+
+  function show(){
+    step = -1;
+    window.pipIsTouring = false;
+    clearFocus();
+    positionPip("245px", "14px", false, 1);
+    guide.style.display = "flex";
+    toggle.style.display = "none";
+    say(
+      "Hi, I’m Pip.",
+      "What would you like to understand? I can explain board thresholds, the shared crews, or the evidence behind a priority.",
+      [
+        {label: "Take the Tour ▶", primary: true, run: next},
+        {label: "Maybe Later", run: finish}
+      ]
+    );
+  }
+
+  start.addEventListener("click", next);
+  later.addEventListener("click", hide);
+  toggle.addEventListener("click", show);
+  avatar.addEventListener("click", next);
+})();
+</script>
+<script src="rodent-watch-enhancements.js?v=20261210-1"></script>
+</body>
+</html>
