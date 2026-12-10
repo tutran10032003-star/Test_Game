@@ -144,7 +144,7 @@ td{font-size:12px}
 
 <div class="app">
 <aside class="side"><div class="brand-mark" aria-hidden="true">RW</div><h1 class="f">Rodent<br>Watch</h1><small>Smarter NYC.<br>A cleaner, healthier city.</small>
-<nav id="nav"><a href="#overview" class="on" data-tab="overview"><span class="nav-ico" aria-hidden="true">⌂</span><span>Overview</span></a><a href="#analytics" data-tab="analytics"><span class="nav-ico" aria-hidden="true">◔</span><span>Complaint Analytics</span></a><a href="#board" data-tab="board"><span class="nav-ico" aria-hidden="true">▦</span><span>Board Monitoring</span></a><a href="#response" data-tab="response"><span class="nav-ico" aria-hidden="true">↗</span><span>Response Planning</span></a><a href="#about" data-tab="about"><span class="nav-ico" aria-hidden="true">ⓘ</span><span>About</span></a><a href="#pip" data-tab="pip"><span class="nav-ico" aria-hidden="true">✦</span><span>Ask Pip</span></a></nav>
+<nav id="nav"><a href="#overview" class="on" data-tab="overview"><span class="nav-ico" aria-hidden="true">⌂</span><span>Overview</span></a><a href="#analytics" data-tab="analytics"><span class="nav-ico" aria-hidden="true">◔</span><span>Complaint Analytics</span></a><a href="#board" data-tab="board"><span class="nav-ico" aria-hidden="true">▦</span><span>Board Monitoring</span></a><a href="#response" data-tab="response"><span class="nav-ico" aria-hidden="true">↗</span><span>Response Planning</span></a><a href="#pip" data-tab="pip"><span class="nav-ico" aria-hidden="true">✦</span><span>Ask Pip</span></a><a href="#about" data-tab="about"><span class="nav-ico" aria-hidden="true">ⓘ</span><span>About</span></a></nav>
 </aside>
 <main id="main-content">
 <div class="top">
@@ -240,7 +240,7 @@ td{font-size:12px}
 </div>
 
 
-<div class="action-modal" id="action-brief-modal" role="dialog" aria-modal="true" aria-labelledby="action-brief-title"><div class="action-modal-card"><div class="action-modal-head"><div><div class="muted small">RODENT WATCH · DAILY SUMMARY</div><h2 class="f" id="action-brief-title">Today's Action Brief</h2><p class="muted small" id="action-brief-date"></p></div><button class="action-close" id="action-brief-close" aria-label="Close">×</button></div><div id="action-brief-content"></div><div class="action-modal-foot"><button class="btn o" id="action-brief-dismiss">Close</button><button class="btn a" id="action-brief-details">View Details →</button></div></div></div>
+<div class="action-modal" id="action-brief-modal" role="dialog" aria-modal="true" aria-labelledby="action-brief-title"><div class="action-modal-card"><div class="action-modal-head"><div><div class="muted small">RODENT WATCH · DAILY SUMMARY</div><h2 class="f" id="action-brief-title">Today's Action Brief</h2><p class="muted small" id="action-brief-date"></p></div><button class="action-close" id="action-brief-close" aria-label="Close">×</button></div><div id="action-brief-content"></div><div class="action-modal-foot"><button class="btn o" id="action-brief-dismiss">Close</button></div></div></div>
 
 
 <script>
@@ -636,7 +636,7 @@ function openActionBrief(){
 function closeActionBrief(){ $("action-brief-modal")?.classList.remove("open"); }
 $("take").onclick=openActionBrief;
 $("action-brief-close").onclick=closeActionBrief;$("action-brief-dismiss").onclick=closeActionBrief;
-$("action-brief-details").onclick=()=>{closeActionBrief();showPage("response")};
+
 $("action-brief-modal").addEventListener("click",e=>{if(e.target.id==="action-brief-modal")closeActionBrief()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeActionBrief()});
 $("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})};
