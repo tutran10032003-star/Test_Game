@@ -969,7 +969,11 @@ function drawMap(){
 
 function renderResponseChart(rows){
   const el=$("rp-chart");if(!el)return;
-  if(!rows||!rows.length){el.innerHTML='<p class="muted">No monitored-board data is available.</p>';return;}
+  if(!rows||!rows.length){
+    const reasons=(S.errs&&S.errs.length)?S.errs.join(" · "):"Planning inputs have not loaded.";
+    el.innerHTML='<p class="muted"><b>Response plan unavailable.</b> '+esc(reasons)+'</p>';
+    return;
+  }
   const max=Math.max(1,...rows.flatMap(r=>[r.c,r.p75,r.p90]));
   el.innerHTML=rows.map(r=>{
     const live=Math.max(0,Math.min(100,r.c/max*100));
