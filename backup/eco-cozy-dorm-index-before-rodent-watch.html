@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nhà Trọ Xanh Trong Mơ - Eco Cozy Dorm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f7f4ea;
+            color: #3b302a;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .vintage-card {
+            background-color: #fdfbf7;
+            border: 3px double #8c7355;
+            box-shadow: 4px 4px 0px rgba(140, 115, 85, 0.3);
+            border-radius: 14px;
+        }
+        .vintage-btn {
+            background-color: #e6dfcd;
+            border: 2px solid #5c4738;
+            box-shadow: 3px 3px 0px #5c4738;
+            transition: all 0.1s ease;
+            font-weight: 700;
+        }
+        .vintage-btn:hover:not(:disabled) {
+            background-color: #d8ceb8;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #5c4738;
+        }
+        .vintage-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #5c4738;
+        }
+        .screen { display: none; }
+        .screen.active { display: flex; }
+        .avatar-circle {
+            width: 64px;
+            height: 64px;
+            background-color: #fdfbf7;
+            border: 2.5px solid #5c4738;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 2px 2px 0px rgba(92, 71, 56, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3">
+
+    <div class="w-full max-w-md mx-auto vintage-card p-4 flex flex-col items-center relative overflow-hidden min-h-[620px]">
+        
+        <!-- MÀN HÌNH MENU CHÍNH -->
+        <div id="screen-menu" class="screen active flex-col items-center w-full space-y-4 py-4">
+            <div class="text-center space-y-1 my-2">
+                <h1 class="font-black text-2xl text-[#4a3b32]" style="font-family: 'Playfair Display', serif;">🏡 NHÀ TRỌ XANH</h1>
+                <p class="text-xs text-[#735d4c] font-semibold">Eco Buddy & Những Người Bạn Sống Xanh</p>
+            </div>
+
+            <div class="w-full bg-[#f2ecdc] p-4 rounded-2xl border-2 border-[#c4b59d] text-center relative overflow-hidden">
+                <div class="text-5xl mb-2">☁️🐾🏡</div>
+                <p class="text-xs font-bold text-[#5c4738]">Chạm "Vào Nhà" để bắt đầu quản lý tòa nhà sinh thái!</p>
+            </div>
+
+            <div class="w-full space-y-2.5">
+                <button onclick="switchScreen('screen-game')" class="w-full vintage-btn py-3 rounded-xl bg-[#d4e4bc] text-[#2c4a1d] text-sm flex items-center justify-center gap-2">
+                    ▶️ VÀO CHƠI NHÀ TRỌ
+                </button>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openModal('rules-modal')" class="vintage-btn py-2.5 rounded-xl text-xs bg-[#e6dfcd]">📖 Hướng Dẫn</button>
+                    <button onclick="openModal('shop-modal')" class="vintage-btn py-2.5 rounded-xl text-xs bg-[#e6dfcd]">🔋 Kho Đồ (10 Skins)</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openModal('chars-modal')" class="vintage-btn py-2.5 rounded-xl text-xs bg-[#e6dfcd]">👥 Thành Viên</button>
+                    <button onclick="openModal('setting-modal')" class="vintage-btn py-2.5 rounded-xl text-xs bg-[#e6dfcd]">⚙️ Cài Đặt</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH GAMEPLAY CHÍNH -->
+        <div id="screen-game" class="screen flex-col items-center w-full space-y-3">
+            
+            <!-- HEADER TRONG GAME -->
+            <div class="w-full flex justify-between items-center bg-[#f2ecdc] px-3 py-2 rounded-xl border border-[#c4b59d] text-xs font-bold">
+                <button onclick="switchScreen('screen-menu')" class="vintage-btn px-2.5 py-1 rounded-lg bg-[#e6dfcd]">🏠 Menu</button>
+                <div class="text-[#4a3b32] flex items-center gap-1">
+                    <span>📍</span> <span id="current-room-title">Sảnh & Phòng Khách Trệt</span>
+                </div>
+                <div class="flex items-center gap-1 text-[#8c4a32]">
+                    <span>🪙</span> <span id="hud-coins">350</span>
+                </div>
+            </div>
+
+            <!-- KHUNG GIAO DIỆN PHÒNG -->
+            <div class="w-full bg-[#fdfbf7] rounded-xl border-2 border-[#5c4738] p-3 shadow-inner flex flex-col space-y-3 relative">
+                
+                <!-- Thanh Tên Phòng & Tầng -->
+                <div class="flex justify-between items-center bg-[#f5f0e1] px-3 py-2 rounded-lg border border-[#d4c7b0]">
+                    <span id="room-name" class="font-bold text-xs text-[#4a3b32]">Khu Vực Sảnh & Phòng Khách</span>
+                    <span class="text-[10px] bg-[#d4e4bc] text-[#2c4a1d] px-2 py-0.5 rounded font-bold" id="room-floor-tag">Tầng Trệt</span>
+                </div>
+
+                <!-- 3 KHUNG AVATAR TRÒN TRUNG TÂM -->
+                <div class="flex justify-around items-center py-4">
+                    <!-- 1. Chủ nhà Eco Buddy -->
+                    <div class="flex flex-col items-center">
+                        <div class="avatar-circle">☁️</div>
+                        <span class="text-[10px] font-bold text-[#4a3b32] mt-1.5 bg-[#f2ecdc] px-2 py-0.5 rounded border border-[#c4b59d]">Eco Buddy</span>
+                    </div>
+
+                    <!-- 2. Nội thất / Thiết bị phòng -->
+                    <div class="flex flex-col items-center">
+                        <div class="avatar-circle" id="room-furniture-icon">🛋️</div>
+                        <span class="text-[10px] font-bold text-[#4a3b32] mt-1.5 bg-[#f2ecdc] px-2 py-0.5 rounded border border-[#c4b59d] max-w-[90px] truncate text-center" id="room-furniture-label">Sofa</span>
+                    </div>
+
+                    <!-- 3. Khách trọ hoặc Thú cưng -->
+                    <div class="flex flex-col items-center">
+                        <div class="avatar-circle" id="room-guest-avatar">🐾</div>
+                        <span class="text-[10px] font-bold text-[#4a3b32] mt-1.5 bg-[#f2ecdc] px-2 py-0.5 rounded border border-[#c4b59d]" id="room-guest-name">Milo</span>
+                    </div>
+                </div>
+
+                <!-- BONG BÓNG HỘI THOẠI -->
+                <div class="bg-[#f5f0e1] border-2 border-[#8c7355] px-3 py-2.5 rounded-xl shadow-sm text-xs font-semibold text-[#5c4738] relative">
+                    <div class="absolute -top-2 left-6 w-3 h-3 bg-[#f5f0e1] border-t-2 border-l-2 border-[#8c7355] transform rotate-45"></div>
+                    <p id="dialog-bubble">💬 <b>Milo:</b> "Gâu! Chủ nhà Eco Buddy ơi, chơi đùa với Milo đi nào!"</p>
+                </div>
+            </div>
+
+            <!-- CÁC NÚT ĐIỀU HƯỚNG & NÚT SƠ ĐỒ THÔNG MINH -->
+            <div class="w-full grid grid-cols-3 gap-2 text-center">
+                <button onclick="changeRoom('left')" class="vintage-btn py-2 rounded-xl text-xs bg-[#ebdccb]">⬅️ Phòng Kế</button>
+                <button onclick="openModal('map-modal')" class="vintage-btn py-2 rounded-xl text-xs bg-[#f5e1a4] text-[#5c4738]">🗺️ Sơ Đồ</button>
+                <button onclick="changeRoom('right')" class="vintage-btn py-2 rounded-xl text-xs bg-[#ebdccb]">Phòng Kế ➡️</button>
+            </div>
+            <div class="w-full grid grid-cols-2 gap-2">
+                <button onclick="changeFloor('down')" class="vintage-btn py-2 rounded-xl text-xs bg-[#ebdccb]">⬇️ Xuống Trệt / Sân</button>
+                <button onclick="changeFloor('up')" class="vintage-btn py-2 rounded-xl text-xs bg-[#ebdccb]">⬆️ Lên Lầu / Gác Mái</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL SƠ ĐỒ NHÀ -->
+    <div id="map-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+        <div class="vintage-card bg-[#fdfbf7] p-4 max-w-sm w-full space-y-3">
+            <div class="flex justify-between items-center border-b border-dashed border-[#8c7355] pb-2">
+                <h3 class="font-bold text-base text-[#4a3b32]">🗺️ Sơ Đồ Ngôi Nhà Trọ</h3>
+                <button onclick="closeModal('map-modal')" class="text-xs font-bold px-2 py-1 bg-[#e6dfcd] rounded border border-[#5c4738]">✕</button>
+            </div>
+            <p class="text-[11px] text-[#735d4c] font-semibold text-center">Nhấp vào khu vực để chuyển cảnh ngay lập tức:</p>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <button onclick="selectRoomByMap(0)" class="vintage-btn p-2 rounded-xl bg-[#f2ecdc]">🛋️ Sảnh & Khách</button>
+                <button onclick="selectRoomByMap(1)" class="vintage-btn p-2 rounded-xl bg-[#f2ecdc]">🍳 Bếp Chung</button>
+                <button onclick="selectRoomByMap(2)" class="vintage-btn p-2 rounded-xl bg-[#f2ecdc]">☁️ Phòng Eco Buddy</button>
+                <button onclick="selectRoomByMap(3)" class="vintage-btn p-2 rounded-xl bg-[#f2ecdc]">🛏️ Master Bedroom</button>
+                <button onclick="selectRoomByMap(4)" class="vintage-btn p-2 rounded-xl bg-[#f2ecdc]">📚 Phòng Bác Arthur</button>
+                <button onclick="selectRoomByMap(5)" class="vintage-btn p-2 rounded-xl bg-[#f2ecdc]">🛖 Gác Mái (Luna/Toby)</button>
+                <button onclick="selectRoomByMap(6)" class="vintage-btn p-2 rounded-xl bg-[#f2ecdc] col-span-2">🌳 Sân Sau & Nhà Kho</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CÁC MODAL KHÁC -->
+    <div id="rules-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+        <div class="vintage-card bg-[#fdfbf7] p-5 max-w-xs w-full space-y-3">
+            <h3 class="font-bold text-base text-[#4a3b32] border-b pb-1">📖 Hướng Dẫn Chơi</h3>
+            <p class="text-xs text-[#5c4738] leading-relaxed">
+                - Quản lý ngôi nhà sinh thái cùng <b>Eco Buddy</b>.<br>
+                - Sử dụng nút <b>Sơ Đồ</b> để dịch chuyển nhanh giữa các phòng.<br>
+                - Tương tác với cư dân và tối ưu hóa năng lượng!
+            </p>
+            <button onclick="closeModal('rules-modal')" class="w-full vintage-btn py-2 bg-[#d4e4bc] text-[#2c4a1d] font-bold text-xs rounded-xl">Đã hiểu</button>
+        </div>
+    </div>
+
+    <div id="shop-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+        <div class="vintage-card bg-[#fdfbf7] p-4 max-w-sm w-full space-y-3 max-h-[85vh] flex flex-col">
+            <h3 class="font-bold text-base text-[#4a3b32] border-b pb-1">🔋 Kho Đồ & 10 Concept Skins</h3>
+            <div class="overflow-y-auto space-y-2 pr-1 text-xs text-[#5c4738]">
+                <p class="font-semibold text-[11px] text-[#735d4c]">Chọn concept sự kiện để đổi giao diện thiết bị toàn nhà:</p>
+                <div class="grid grid-cols-2 gap-2" id="skins-grid"></div>
+            </div>
+            <button onclick="closeModal('shop-modal')" class="w-full vintage-btn py-2.5 bg-[#e6dfcd] text-xs rounded-xl font-bold">Đóng</button>
+        </div>
+    </div>
+
+    <div id="chars-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+        <div class="vintage-card bg-[#fdfbf7] p-4 max-w-sm w-full space-y-3 max-h-[85vh] flex flex-col">
+            <h3 class="font-bold text-base text-[#4a3b32] border-b pb-1">👥 Cư Dân Trong Nhà Trọ</h3>
+            <div class="overflow-y-auto space-y-2.5 pr-1 text-xs">
+                <div class="bg-[#f2ecdc] p-2.5 rounded-xl border border-[#c4b59d]">
+                    <p class="font-bold text-[#4a3b32]">☁️ Eco Buddy (Chủ nhà)</p>
+                    <p class="text-[10px] text-[#735d4c]">Phòng siêu bé trệt (giường tầng, bàn làm việc, tủ đồ & sào treo).</p>
+                </div>
+                <div class="bg-[#f2ecdc] p-2.5 rounded-xl border border-[#c4b59d]">
+                    <p class="font-bold text-[#4a3b32]">🐾 Milo (Chú chó cưng)</p>
+                    <p class="text-[10px] text-[#735d4c]">Luôn lăng xăng vẫy đuôi ở sảnh tầng trệt.</p>
+                </div>
+                <div class="bg-[#f2ecdc] p-2.5 rounded-xl border border-[#c4b59d]">
+                    <p class="font-bold text-[#4a3b32]">👩‍🎨 Luna (Chị gái) & 👨‍💻 Toby (Em trai)</p>
+                    <p class="text-[10px] text-[#735d4c]">Gác mái lãng mạn, có WC mini riêng trên gác[cite: 7].</p>
+                </div>
+                <div class="bg-[#f2ecdc] p-2.5 rounded-xl border border-[#c4b59d]">
+                    <p class="font-bold text-[#4a3b32]">👫 Oliver & Mia (Vợ chồng trẻ)</p>
+                    <p class="text-[10px] text-[#735d4c]">Master Bedroom lầu 1 hướng ra đường, có WC khép kín riêng.</p>
+                </div>
+                <div class="bg-[#f2ecdc] p-2.5 rounded-xl border border-[#c4b59d]">
+                    <p class="font-bold text-[#4a3b32]">👴 Arthur (Nhà văn về hưu)</p>
+                    <p class="text-[10px] text-[#735d4c]">Phòng nhỏ lầu 1 hướng ra vườn sau, tĩnh lặng và ấm cúng.</p>
+                </div>
+            </div>
+            <button onclick="closeModal('chars-modal')" class="w-full vintage-btn py-2.5 bg-[#e6dfcd] text-xs rounded-xl font-bold">Đóng</button>
+        </div>
+    </div>
+
+    <div id="setting-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+        <div class="vintage-card bg-[#fdfbf7] p-5 max-w-xs w-full space-y-4">
+            <h3 class="font-bold text-base text-[#4a3b32] border-b pb-2 text-center">⚙️ Cài Đặt Âm Thanh</h3>
+            <div class="flex items-center justify-between bg-[#f2ecdc] p-3 rounded-xl border border-[#c4b59d] text-xs font-semibold">
+                <span>🎵 Âm thanh & Nhạc nền</span>
+                <button onclick="toggleSound()" id="sound-btn" class="vintage-btn px-3 py-1.5 rounded-lg text-xs bg-[#d4e4bc] text-[#2c4a1d]">Đang Bật</button>
+            </div>
+            <button onclick="closeModal('setting-modal')" class="w-full vintage-btn py-2.5 bg-[#e6dfcd] text-xs rounded-xl font-bold">Xong</button>
+        </div>
+    </div>
+
+    <script>
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        const skinList = [
+            "1. Spring Blossom (Hoa Nở)", "2. Summer Beach (Mùa Hè)",
+            "3. Autumn Vintage (Lá Vàng)", "4. Cozy Christmas (Giáng Sinh)",
+            "5. Lunar New Year (Tết Sum Vầy)", "6. Cyberpunk Eco (Tương Lai)",
+            "7. Magical Forest (Rừng Cổ Tích)", "8. Retro 80s (Hoài Niệm)",
+            "9. Gourmet Pastry (Tiệm Bánh)", "10. Spooky Halloween (Ma Quái)"
+        ];
+
+        function renderSkins() {
+            const grid = document.getElementById('skins-grid');
+            grid.innerHTML = '';
+            skinList.forEach((skin) => {
+                let div = document.createElement('div');
+                div.className = "p-2 rounded-xl bg-[#f2ecdc] border border-[#c4b59d] text-center font-bold text-[10px] cursor-pointer hover:bg-[#e6dfcd]";
+                div.innerText = skin;
+                div.onclick = () => alert(`✨ Đã áp dụng skin: ${skin} cho toàn bộ thiết bị trong nhà!`);
+                grid.appendChild(div);
+            });
+        }
+        renderSkins();
+
+        // Danh sách phòng chính xác theo đúng cấu trúc kiến trúc nhà
+        const rooms = [
+            { 
+                title: 'Sảnh & Phòng Khách Trệt', floor: 'Tầng Trệt',
+                furnitureIcon: '🛋️', furnitureLabel: 'Sofa & Thảm',
+                guestAvatar: '🐾', guestName: 'Milo',
+                dialog: '💬 <b>Milo:</b> "Gâu! Chủ nhà Eco Buddy ơi, chơi đùa với Milo đi nào!"'
+            },
+            { 
+                title: 'Bếp Chung Tầng Trệt', floor: 'Tầng Trệt',
+                furnitureIcon: '🍳', furnitureLabel: 'Bếp & Tủ lạnh',
+                guestAvatar: '👩‍🎨', guestName: 'Luna',
+                dialog: '💬 <b>Luna (Chị gái):</b> "Nhớ lau sạch bếp sau khi nấu nướng và úp bát khi khô nha Eco Buddy!"'
+            },
+            { 
+                title: 'Phòng Ngủ Eco Buddy', floor: 'Tầng Trệt',
+                furnitureIcon: '🛏️', furnitureLabel: 'Giường & Tủ đồ',
+                guestAvatar: '✨', guestName: 'Góc Riêng',
+                dialog: '☁️ <b>Eco Buddy:</b> "Phòng nhỏ nhưng có đủ tủ quần áo và sào treo đồ gọn gàng!"'
+            },
+            { 
+                title: 'Master Bedroom (Oliver & Mia)', floor: 'Lầu 1 (Mặt tiền)',
+                furnitureIcon: '🛏️', furnitureLabel: 'Giường đôi',
+                guestAvatar: '👫', guestName: 'Oliver & Mia',
+                dialog: '💬 <b>Mia:</b> "Tụi mình vừa tưới cây ngoài ban công xong, xanh mướt luôn!"'
+            },
+            { 
+                title: 'Phòng Đọc Sách (Bác Arthur)', floor: 'Lầu 1 (Sân sau)',
+                furnitureIcon: '📚', furnitureLabel: 'Kệ sách & Trà',
+                guestAvatar: '👴', guestName: 'Bác Arthur',
+                dialog: '👴 <b>Bác Arthur:</b> "Cháu Eco Buddy nhớ kiểm tra vòi nước ở vườn sau nhé, đừng để rỉ nước."'
+            },
+            { 
+                title: 'Gác Mái (Luna & Toby)', floor: 'Tầng Gác Mái',
+                furnitureIcon: '💻', furnitureLabel: 'Bàn PC & Kệ',
+                guestAvatar: '👨‍💻', guestName: 'Toby',
+                dialog: '💬 <b>Toby (Em trai):</b> "Chị Luna ơi, đừng bắt em đi đổ rác nữa mà, để em fix nốt bug này đã!"'
+            },
+            { 
+                title: 'Sân Sau & Nhà Kho', floor: 'Khu Vườn',
+                furnitureIcon: '☀️', furnitureLabel: 'Pin mặt trời',
+                guestAvatar: '🌿', guestName: 'Hệ Thống',
+                dialog: '🌿 <b>[Khu Vườn]:</b> Năng lượng mặt trời đang sạc đầy 100% cho toàn bộ nhà trọ!'
+            }
+        ];
+
+        let currentRoomIdx = 0;
+
+        function updateRoomView() {
+            let r = rooms[currentRoomIdx];
+            document.getElementById('current-room-title').innerText = r.title;
+            document.getElementById('room-name').innerText = r.title;
+            document.getElementById('room-floor-tag').innerText = r.floor;
+            document.getElementById('room-furniture-icon').innerText = r.furnitureIcon;
+            document.getElementById('room-furniture-label').innerText = r.furnitureLabel;
+            document.getElementById('room-guest-avatar').innerText = r.guestAvatar;
+            document.getElementById('room-guest-name').innerText = r.guestName;
+            document.getElementById('dialog-bubble').innerHTML = r.dialog;
+        }
+
+        function changeRoom(dir) {
+            if (dir === 'right') {
+                currentRoomIdx = (currentRoomIdx + 1) % rooms.length;
+            } else {
+                currentRoomIdx = (currentRoomIdx - 1 + rooms.length) % rooms.length;
+            }
+            updateRoomView();
+        }
+
+        function changeFloor(type) {
+            if (type === 'down') {
+                currentRoomIdx = 0; // Về sảnh trệt
+            } else {
+                currentRoomIdx = 3; // Lên lầu 1
+            }
+            updateRoomView();
+        }
+
+        function selectRoomByMap(idx) {
+            currentRoomIdx = idx;
+            updateRoomView();
+            closeModal('map-modal');
+        }
+
+        let soundOn = true;
+        function toggleSound() {
+            soundOn = !soundOn;
+            let btn = document.getElementById('sound-btn');
+            btn.innerText = soundOn ? "Đang Bật" : "Đã Tắt";
+            btn.className = soundOn ? "vintage-btn px-3 py-1.5 rounded-lg text-xs bg-[#d4e4bc] text-[#2c4a1d]" : "vintage-btn px-3 py-1.5 rounded-lg text-xs bg-[#eae3d2] text-gray-500";
+        }
+    </script>
+</body>
+</html>
