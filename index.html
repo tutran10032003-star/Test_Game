@@ -527,6 +527,7 @@ body.pip-lock #page-pip .pip-workspace{height:auto;min-height:0;flex:1 1 auto}
  body.pip-lock .side nav{display:flex;flex-wrap:nowrap;overflow-x:auto}
 }
 </style>
+  <link rel="stylesheet" href="pip-native.css?v=1">
 </head>
 <body>
 
@@ -1357,7 +1358,7 @@ function drawDecision(){
     ["Weather",S.T!=null?("Open-Meteo forecast max "+S.wxDate+": "+S.T+"°C"):"Unavailable"],
     ["Thresholds","P75/P90 of weekly counts, 105 weeks (1 Dec 2024 to 29 Nov 2026)"],
     ["Historical cube","246,191 grouped records · 2020–1 Dec 2026"],
-    ["Cube source count","246,192 (one-record difference from grouped total; unresolved)"],
+    ["Cube source count","246,192 in the source file; 1 record dated 2 Dec 2026 (incomplete day) excluded from the cube"],
     ["Board map","59 NYC Community Boards · NYC Planning simplified boundaries"],
     ["Operational Sheet","Illustrative planning inputs for 8 monitored boards"]
   ].map(x=>'<div class="row"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join("");
@@ -1593,5 +1594,6 @@ window.addEventListener("resize",()=>{if($("tour-modal").classList.contains("ope
   showPage("overview");
 })();
 </script>
+  <script src="pip-native.js?v=1"></script>
 </body>
 </html>
