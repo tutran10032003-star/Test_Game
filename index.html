@@ -1,1021 +1,192 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3a452d">
-<title>Rodent Watch | Operations & Decision Support</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rodent Watch · NYC rodent decision support</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --olive-dark:#37422c;
-  --olive-mid:#4d5c3d;
-  --leaf:#5c8549;
-  --leaf-hover:#4b703a;
-  --sage-active:#dce5c6;
-  --cream:rgba(248, 242, 231, 0.89);
-  --cream-solid:#f7f1e6;
-  --ink:#233128;
-  --muted:#5e6c62;
-  --line:rgba(92, 114, 88, 0.22);
-  --amber:#b77a2d;
-  --amberbg:#fbf1df;
-  --red:#b75d52;
-  --redbg:#f8e9e6;
-  --shadow:0 12px 32px rgba(28, 38, 24, .16);
-  --radius:18px;
-}
+:root{--g:#5f8f55;--gd:#2f4a35;--gl:#dcebd0;--cr:#fffdf5;--ln:#dde6cc;--mut:#6d7a68;--hi:#c9695c;--md:#d9a441;--wa:#8fb88a}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:linear-gradient(180deg,#6aa7d6 0%,#b8d3df 38%,#f4cfa3 76%,#d9a87c 100%);
-  color:var(--ink);
-  font:14px/1.5 "DM Sans",sans-serif;
-  position:relative;
-  overflow-x:hidden;
-}
-button,input,select{font:inherit}
-button{cursor:pointer}
-
-/* Fullscreen illustrated NYC street backdrop */
-#bg{
-  position:fixed;
-  inset:0;
-  z-index:0;
-  pointer-events:none;
-  overflow:hidden;
-  background:linear-gradient(180deg,#6aa7d6 0%,#b8d3df 38%,#f4cfa3 76%,#d9a87c 100%);
-}
-#bg canvas{display:block;width:100%;height:100%}
-
-.layout{min-height:100vh;position:relative;z-index:1}
-
-/* Sidebar Olive-Moss */
-.sidebar{
-  position:fixed;
-  inset:12px auto 12px 12px;
-  width:226px;
-  border-radius:22px;
-  background:linear-gradient(180deg, rgba(61,72,49,0.92) 0%, rgba(84,82,56,0.90) 100%);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
-  color:#f2efe4;
-  padding:18px 14px;
-  display:flex;
-  flex-direction:column;
-  z-index:25;
-  border:1px solid rgba(255,255,255,.22);
-  box-shadow:0 14px 36px rgba(24,32,18,.28);
-}
-.brand{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  text-align:center;
-  padding:8px 8px 18px;
-  margin-bottom:10px;
-  border-bottom:1px solid rgba(255,255,255,.15);
-  position:relative;
-}
-.brand-ears{
-  width:54px;height:36px;
-  color:#f7f2e6;
-  margin-bottom:4px;
-  filter:drop-shadow(0 3px 8px rgba(0,0,0,.22));
-}
-.brand b{
-  font:800 22px/1.05 Manrope,sans-serif;
-  letter-spacing:-.02em;
-  color:#ffffff;
-  text-shadow:0 2px 8px rgba(0,0,0,.25);
-}
-.nav{display:grid;gap:6px;margin-top:4px}
-.nav button{
-  display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:14px;
-  padding:11px 14px;color:#e8e4d5;background:transparent;text-align:left;font-size:14px;font-weight:600;
-  transition:all .18s ease;
-}
-.nav button:hover{background:rgba(255,255,255,.12);color:#fff}
-.nav button.active{
-  background:var(--sage-active);
-  color:#2d4726;
-  font-weight:800;
-  box-shadow:0 4px 14px rgba(20,32,16,.2);
-}
-.nav .ico{width:22px;height:22px;display:grid;place-items:center;flex:0 0 22px;color:#d6d0be}
-.nav button.active .ico{color:#4d783d}
-.nav .ico svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nav .ico .fill{fill:currentColor;stroke:none}
-.sidebar-bottom{
-  margin-top:auto;border-top:1px solid rgba(255,255,255,.15);
-  padding:14px 8px 2px;color:#dcd6c4;font-size:11px;line-height:1.45;
-}
-.sidebar-bottom strong{display:block;color:#f7f3e8;font-size:11px;font-weight:600}
-.sidebar-bottom span{display:block;margin-top:6px;color:#bfc7b2;font-weight:700}
-
-/* Main Content Area */
-main{margin-left:250px;min-height:100vh;background:transparent}
-.content{max-width:1560px;margin:auto;padding:22px 28px 90px}
-.page{display:none}
-.page.active{display:block;animation:fade .22s ease}
-@keyframes fade{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
-
-/* Top Header & Controls */
-.hero{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:18px;
-  margin-bottom:18px;flex-wrap:wrap;
-}
-.hero-copy{
-  flex:1 1 420px;
-  padding:6px 4px;
-}
-.hero h1{
-  font:800 clamp(26px,2.9vw,38px) Manrope,sans-serif;
-  line-height:1.12;margin:0 0 6px;letter-spacing:-.8px;
-  color:#ffffff;
-  text-shadow:0 3px 16px rgba(34, 42, 26, 0.55);
-  display:flex;align-items:center;gap:10px;
-}
-.hero p{
-  color:#fffaf0;font-size:15px;font-weight:600;margin:0;
-  text-shadow:0 2px 10px rgba(34, 42, 26, 0.58);
+body{margin:0;font:14px/1.45 Nunito,system-ui,sans-serif;color:var(--gd);background:transparent;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}#bg canvas{display:block;width:100%;height:100%}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;max-width:1560px;margin:0 auto;padding:16px 20px 70px}
+.side{position:sticky;top:16px;height:calc(100vh - 32px);background:#e3efd6;border:1px solid var(--ln);border-radius:24px;padding:16px 12px;display:flex;flex-direction:column;align-items:center}
+.side h1{font-size:24px;line-height:1;text-align:center;margin-top:4px}.side small{color:var(--mut);text-align:center;font-size:11px;margin:6px 0 14px}
+.side nav{width:100%;display:grid;gap:4px}.side nav a{display:block;padding:9px 12px;border-radius:12px;color:var(--gd);text-decoration:none;font-weight:800;font-size:13px}
+.side nav a.on{background:var(--g);color:#fff}.side .m{margin-top:auto;width:120px}
+.card{background:var(--cr);border:1px solid var(--ln);border-radius:20px;padding:16px;box-shadow:0 6px 18px rgba(80,110,60,.1)}
+.card h2{font-size:17px;margin-bottom:10px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pill{display:inline-flex;gap:6px;align-items:center;border-radius:99px;padding:5px 12px;font-weight:800;font-size:12px;background:#e3f3da;color:#2f7a2f;border:1px solid #b9dcae}
+.pill.bad{background:#f8e4e0;color:#a24338;border-color:#e8b9b2}
+.btn{border:0;border-radius:99px;padding:9px 16px;font:800 13px Nunito;cursor:pointer;background:var(--g);color:#fff}
+.btn.o{background:#fff;color:var(--gd);border:1px solid var(--ln)}.btn.a{background:#a66a2d}
+.sp{flex:1}.wx{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:6px 12px;font-weight:800}
+.hello{display:flex;align-items:center;gap:12px;margin-bottom:12px}.hello svg{width:84px;flex:none}
+.bub{background:#e9f4dc;border:1px solid #c9e0b6;border-radius:99px;padding:10px 22px}.bub b{font:600 17px Fredoka}
+.r1{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.brief{display:flex;flex-direction:column;gap:8px}.al{border-radius:12px;padding:10px 12px;background:#fbe6e1;border:1px solid #efc4bb}.al.ok{background:#e6f2dc;border-color:#c5dfb5}.al b{display:block}
+.kpi b{font:600 30px Fredoka;display:block;line-height:1.1}.kpi span{color:var(--mut);font-size:12px;font-weight:800}.up{color:#a24338!important}.dn{color:#2f7a2f!important}
+.spark{width:100%;height:30px}.bar0{height:9px;background:#e1ead2;border-radius:9px;overflow:hidden;margin-top:8px}.bar0 i{display:block;height:100%;background:var(--g)}
+.an{display:grid;grid-template-columns:1fr 1.3fr 1.1fr;gap:16px;margin-bottom:8px}.an h3{font-size:13px;color:var(--mut);margin-bottom:6px}
+.don{display:flex;gap:10px;align-items:center}.don svg{width:130px;flex:none}.don circle{cursor:pointer;transition:opacity .15s}
+.lg{font-size:12px;display:grid;gap:3px}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.bars{display:flex;gap:4px;align-items:flex-end;height:130px;border-bottom:1px solid var(--ln)}
+.bar{flex:1;height:100%;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:700 10px Nunito;color:var(--mut)}
+.bar i{width:100%;background:var(--g);border-radius:5px 5px 0 0;min-height:2px}.bar.dim i{background:#c9d9bd}.bar.on i{background:#2f6a3a}
+.r2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);gap:12px;margin-bottom:12px}.r3{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:12px;margin-bottom:12px}.r2>.card,.r3>.card{min-width:0}
+.mapw{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:center}#map{width:100%;max-height:300px}#map path{cursor:pointer;fill-rule:evenodd;stroke-linejoin:round;stroke-width:.8;transition:opacity .15s}
+select{border:1px solid var(--ln);border-radius:99px;padding:6px 12px;font:700 13px Nunito;background:#fff;color:var(--gd)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #edf1e2;font-size:13px}.row:last-child{border:0}
+.pr{display:flex;gap:8px;align-items:center;padding:6px 0}.n{width:22px;height:22px;border-radius:50%;background:var(--gl);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.lv{margin-left:auto;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:800;color:#fff;white-space:nowrap}.lv.High{background:var(--hi)}.lv.Medium{background:var(--md)}.lv.Watch{background:var(--wa)}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:14px}
+dialog{border:1px solid var(--ln);border-radius:20px;max-width:960px;width:94vw;background:var(--cr);color:var(--gd)}dialog::backdrop{background:rgba(40,60,40,.4)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;color:var(--mut);padding:6px;border-bottom:1px solid var(--ln)}td{padding:7px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
+.tw{overflow:auto}
 }
 
-.hero-controls{
-  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
-  padding-top:4px;
-}
-.pill-select{
-  border:1px solid rgba(255,255,255,.85);
-  background:rgba(248, 242, 231, 0.92);
-  backdrop-filter:blur(10px);
-  border-radius:99px;
-  padding:9px 16px;
-  color:#27382b;
-  font-size:13px;
-  font-weight:700;
-  outline:none;
-  box-shadow:0 6px 18px rgba(28,38,24,.16);
-}
+@media(max-width:1120px){.app{grid-template-columns:170px minmax(0,1fr)}.r1{grid-template-columns:1fr 1fr}.an{grid-template-columns:1fr 1.2fr 1fr}.r2,.r3{grid-template-columns:1fr}.mapw{grid-template-columns:1.2fr 1fr}}@media(max-width:760px){.app{grid-template-columns:1fr;padding:10px}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:8px}.side .m,.side small{display:none}.side nav{display:flex;overflow:auto;width:100%}.r1,.an,.r2,.r3,.mapw,.rg{grid-template-columns:1fr}.top{align-items:flex-start}.sp{display:none}}@media(max-width:560px){.r1{grid-template-columns:1fr}.don{flex-wrap:wrap}}
+@media(max-width:560px){.r1{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#pipw,#pipw svg{animation:none}#pipw{left:210px}}
+.brand-mark{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#42563b,#71895d);color:#fff;display:grid;place-items:center;font:800 21px Manrope;letter-spacing:-1px;box-shadow:0 5px 15px rgba(40,55,34,.2)}.panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.subhead{font-size:13px;color:var(--mut);margin:2px 0 7px}.section-note,.map-note{font-size:11px;line-height:1.45;color:var(--mut);margin-top:8px}.mapw{grid-template-columns:minmax(0,1.25fr) minmax(150px,.9fr);gap:10px;align-items:center}#map{width:100%;height:auto;max-height:340px;display:block}#map path{stroke:#f6f1e5;stroke-width:1.1;vector-effect:non-scaling-stroke}.response-grid{display:grid;grid-template-columns:1.1fr 1fr .9fr auto;gap:14px;align-items:center}.response-number{display:block;font-size:25px;line-height:1.15}.response-status{display:block;font-size:17px;margin:3px 0 8px}.card{background:rgba(248,242,231,.91);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.72)}.side{background:linear-gradient(180deg,rgba(61,72,49,.94),rgba(84,82,56,.91));color:#f5f0e5;border-color:rgba(255,255,255,.28);box-shadow:0 12px 30px rgba(24,32,18,.24)}.side h1{color:#fff}.side small{color:#e2dfd1}.side nav a{color:#e8e4d5}.side nav a.on{background:#dce5c6;color:#2d4726}.side nav a:hover{background:rgba(255,255,255,.12);color:#fff}.top .wx{background:rgba(248,242,231,.92)}@media(max-width:1120px){.response-grid{grid-template-columns:1fr 1fr}.plan-action{grid-column:1/-1}.mapw{grid-template-columns:1fr 1fr}}@media(max-width:760px){.response-grid{grid-template-columns:1fr 1fr}.mapw{grid-template-columns:1fr 1fr}.side{background:rgba(61,72,49,.95)}.side nav a{white-space:nowrap}}@media(max-width:520px){.response-grid,.mapw{grid-template-columns:1fr}.plan-action{grid-column:auto}}
+/* page-based dashboard layout */
+#main-content{min-width:0;width:100%;max-width:100%;padding:0 0 28px}
+.side{top:12px;height:calc(100vh - 24px);min-height:520px;z-index:5}
+.side nav a{cursor:pointer}
+.side nav a:hover{background:rgba(255,255,255,.13)}
+.updated{font-size:12px;color:var(--mut);font-weight:700}
+.page{display:none;min-width:0;animation:pageIn .18s ease-out}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 0 14px}
+.page-heading h1{font-size:25px;line-height:1.15}
+.page-heading p{margin:5px 0 0;color:var(--mut);font-size:13px}
+.page-heading select{min-width:180px}
+.r1{grid-template-columns:minmax(260px,1.45fr) repeat(3,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.overview-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.card-head h2{margin:0}
+.muted{color:var(--mut);font-size:12px}.small{font-size:11px}
+.overview-priorities{display:grid;gap:0}
+.overview-priorities .row{align-items:center}
+.text-link{border:0;background:none;color:#376f43;font:800 12px Nunito;padding:10px 0 0;cursor:pointer}
+.overview-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.overview-stats div{padding:12px 8px;background:#edf3e4;border-radius:12px;text-align:center}
+.overview-stats b{display:block;font:600 25px Fredoka}
+.overview-stats span{font-size:11px;color:var(--mut)}
+.data-strip{margin-bottom:12px}
+.status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.status-grid span{padding:10px;background:#f0f3e8;border-radius:10px;font-size:12px;color:var(--mut)}
+.status-grid b{display:block;color:var(--gd);margin-top:3px}
+.filter-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 13px;background:rgba(255,253,245,.9);border:1px solid var(--ln);border-radius:13px;margin-bottom:12px;font-size:12px}
+.analytics-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.chart-card{grid-column:span 2;min-width:0}
+.chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 3}
+.chart-card h2{font-size:16px;margin-bottom:14px}
+.chart-card .don{justify-content:center;min-height:180px}
+.chart-card .don svg{width:160px}
+.bars.tall{height:190px;margin-top:12px}
+.borough-chart #bb{display:grid;gap:9px}
+.borough-row{display:grid;grid-template-columns:105px 1fr 62px;gap:8px;align-items:center;font-size:12px}
+.borough-track{height:13px;border-radius:99px;background:#edf1e7;overflow:hidden}
+.borough-track i{height:100%;display:block;background:var(--g);border-radius:99px}
+.section-note{font-size:11px;color:var(--mut);line-height:1.5;margin:10px 2px 0}
+.board-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.8fr);gap:12px;margin-bottom:12px}
+.map-card #map{width:100%;height:auto;max-height:490px;display:block}
+.map-card #map path{cursor:pointer;stroke:#f6f1e5;stroke-width:1.05;vector-effect:non-scaling-stroke}
+.top-board-list .pr{padding:11px 2px;border-bottom:1px solid #edf1e2}
+.legend-note{font-size:11px;color:var(--mut);margin-top:18px}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#477f4a;margin:0 4px 0 8px}.legend-dot.pale{background:#d3e5c5}
+.table-card{margin-bottom:12px}
+.table-card input{border:1px solid var(--ln);border-radius:10px;padding:8px 11px;font:13px Nunito;min-width:220px}
+.tw{max-width:100%;overflow:auto}
+table{min-width:760px}
+th{white-space:nowrap}
+td{font-size:12px}
+.response-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.response-kpis .card{min-width:0}
+.response-kpis span{display:block;color:var(--mut);font-size:12px;font-weight:800}
+.response-kpis b{display:block;font:600 27px Fredoka;margin-top:5px}
+.lv{display:inline-block}
+.policy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.policy-grid>div{padding:12px;background:#f1f4e9;border-radius:12px}
+.policy-grid b{font-size:13px}
+.policy-grid p{font-size:12px;color:var(--mut);margin:7px 0 0}
+#page-about>.card{margin-bottom:12px}
+@media(min-width:1500px){.app{max-width:1760px;grid-template-columns:210px minmax(0,1fr);gap:18px;padding:16px 22px 60px}.r1{grid-template-columns:minmax(300px,1.5fr) repeat(3,minmax(180px,1fr))}}
+@media(max-width:1250px){.app{grid-template-columns:178px minmax(0,1fr);gap:12px;padding:12px}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-card,.chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 1}.response-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.policy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;min-height:0;display:block;padding:12px}.side .brand-mark,.side h1,.side small{display:none}.side nav{display:flex;overflow-x:auto;gap:5px}.side nav a{white-space:nowrap}.r1{grid-template-columns:repeat(2,minmax(0,1fr))}.board-layout{grid-template-columns:1fr}.overview-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.app{padding:8px}.top{gap:7px}.updated{width:100%;order:3}.r1,.analytics-grid,.response-kpis,.status-grid,.policy-grid{grid-template-columns:1fr}.chart-card,.chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 1}.page-heading{align-items:flex-start;flex-direction:column}.page-heading select{width:100%}.overview-stats{grid-template-columns:repeat(3,1fr)}.overview-stats b{font-size:21px}.map-card #map{max-height:360px}.table-card input{width:100%;min-width:0}}
+</style></head><body><div id="bg" aria-hidden="true"></div>
 
-/* Nút Reset Data màu xanh lá luôn tương tác được */
-.leaf-reset-btn{
-  display:inline-flex;align-items:center;gap:7px;
-  border:1px solid rgba(255,255,255,.78);
-  background:var(--leaf);
-  color:#ffffff;
-  font-size:13px;
-  font-weight:800;
-  padding:9px 16px;
-  border-radius:99px;
-  box-shadow:0 6px 18px rgba(45, 78, 34, .28);
-  transition:all .16s ease;
-}
-.leaf-reset-btn:hover{
-  background:var(--leaf-hover);
-  transform:translateY(-1px);
-}
-.leaf-reset-btn.has-active{
-  background:#3f6e2d;
-  box-shadow:0 0 0 3px rgba(145, 196, 116, .42), 0 8px 20px rgba(32, 62, 22, .35);
-}
-.reset-badge{
-  background:#ffffff;
-  color:#2e5720;
-  font-size:11px;
-  font-weight:800;
-  padding:1px 7px;
-  border-radius:99px;
-}
+<div class="app">
+<aside class="side"><div class="brand-mark" aria-hidden="true">RW</div><h1 class="f">Rodent<br>Watch</h1><small>Smarter NYC.<br>A cleaner, healthier city.</small>
+<nav id="nav"><a href="#overview" class="on" data-tab="overview">Overview</a><a href="#analytics" data-tab="analytics">Complaint Analytics</a><a href="#board" data-tab="board">Board Monitoring</a><a href="#response" data-tab="response">Response Planning</a><a href="#about" data-tab="about">About</a></nav>
+</aside>
+<main id="main-content">
+<div class="top">
+  <span class="pill" id="pill">Loading…</span><span id="upd" class="updated"></span>
+  <button class="btn o" id="refresh">↻ Refresh live data</button><button class="btn o" id="reset">Reset filters</button>
+  <span class="sp"></span><span class="wx" id="wx">—</span>
+</div>
 
-/* Filter chips strip */
-.active-chips-row{
-  display:none;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-bottom:14px;
-}
-.active-chips-row.has-chips{display:flex}
-.chip{
-  display:inline-flex;align-items:center;gap:6px;
-  background:rgba(247, 241, 230, 0.95);border:1px solid #8eb37d;color:#274a22;
-  font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;
-  box-shadow:0 4px 12px rgba(24,36,20,.14);
-}
-.chip button{
-  border:0;background:var(--leaf);color:#fff;width:17px;height:17px;border-radius:50%;
-  font-size:11px;line-height:1;display:grid;place-items:center;padding:0;
-}
-
-.page-head{
-  display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px;flex-wrap:wrap;
-  background:var(--cream);padding:16px 22px;border-radius:18px;
-  border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow);
-  backdrop-filter:blur(14px);
-}
-.page-head h1{font:800 26px Manrope,sans-serif;letter-spacing:-.6px;margin:0 0 3px;color:#223526}
-.page-head p{margin:0;color:var(--muted);font-size:13px}
-.eyebrow{font-size:10px;color:var(--leaf);font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
-
-/* KPI Cards Frosted Cream */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 16px}
-.kpi,.panel{
-  background:var(--cream);
-  border:1px solid rgba(255,255,255,.9);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
-  min-width:0;
-  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-.kpi{
-  padding:16px 18px;
-  display:flex;
-  align-items:center;
-  gap:14px;
-  cursor:pointer;
-}
-.kpi:hover{transform:translateY(-2px);border-color:#8ab377;box-shadow:0 14px 32px rgba(28,44,24,.2)}
-.kpi.selected{border:2px solid var(--leaf);background:rgba(244,250,238,.96)}
-.kpi-badge{
-  width:50px;height:46px;border-radius:12px;
-  background:transparent;
-  color:#596857;
-  display:grid;place-items:center;flex:0 0 50px;
-}
-.kpi-badge.solid{
-  width:42px;height:42px;border-radius:50%;
-  background:#7d9b63;color:#fff;flex:0 0 42px;
-}
-.kpi-badge svg{width:38px;height:32px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.kpi-badge.solid svg{width:22px;height:22px}
-.kpi-badge .fill{fill:currentColor;stroke:none}
-.kpi-body{flex:1;min-width:0}
-.kpi-value{font:800 28px/1.1 Manrope,sans-serif;letter-spacing:-.7px;color:#273529}
-.kpi-label{font-size:12px;font-weight:700;color:#4f5e52;margin-top:2px}
-.kpi-trend-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px}
-.kpi-delta{font-size:11px;font-weight:800;color:#4e7a3c}
-.kpi-spark{width:64px;height:22px;flex:0 0 64px}
-
-.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.panel{padding:19px}
-.panel.tour-focus{
-  outline:3px solid #f0b441;
-  box-shadow:0 0 0 8px rgba(240,180,65,.26), 0 18px 42px rgba(20,40,32,.25);
-}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.panel-head h2{font:800 15px Manrope,sans-serif;margin:0;color:#233627;display:flex;align-items:center;gap:8px}
-.panel-head span{font-size:11px;color:var(--muted);font-weight:600}
-.chart-wrap{height:245px;position:relative}
-.chart-wrap.short{height:215px}
-.chart-wrap canvas{cursor:pointer}
-.legend-note{font-size:12px;color:var(--muted);margin-top:8px}
-
-.alert{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;background:var(--amberbg);border:1px solid #f0dfbd;color:#725322;font-size:13px;margin-bottom:9px}
-.alert:last-child{margin-bottom:0}
-.alert b{display:block;margin-bottom:2px;color:#5e451a}
-.err{background:var(--redbg);border:1px solid #f0d7d2;border-radius:12px;padding:11px 13px;color:#854c43;font-size:13px;margin:8px 0}
-.alert.red{background:var(--redbg);border-color:#f0d7d2;color:#854c43}
-.alert.green{background:#e6f0e1;border-color:#cfe0c7;color:#3d6334}
-
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;white-space:nowrap}
-th{text-align:left;color:#5c6c60;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:10px;border-bottom:1px solid var(--line)}
-td{font-size:13px;padding:11px 10px;border-bottom:1px solid rgba(92,114,88,.12)}
-tr:last-child td{border-bottom:0}
-tbody tr{cursor:pointer;transition:background .14s ease}
-tbody tr:hover{background:rgba(116,146,94,.12)}
-tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
-.pill{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800;background:#e6efe1;color:#426937}
-.pill.amber{background:var(--amberbg);color:#906523}
-.pill.gray{background:#eceee9;color:#667468}
-
-.table-tools{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.table-tools input{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;min-width:200px}
-.metric-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(92,114,88,.14);font-size:13px}
-.metric-line:last-child{border:0}
-.metric-line span{color:var(--muted)}
-.metric-line b{color:var(--ink)}
-
-/* Ask Pip Page */
-.assistant{display:grid;grid-template-columns:250px minmax(0,1fr);gap:15px}
-.pip-card{
-  background:var(--cream);
-  border:1px solid #fff;border-radius:18px;padding:20px;text-align:center;
-  box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;
-}
-.pip-portrait{width:170px;height:190px;margin:0 auto 10px;position:relative}
-.pip-portrait canvas{width:100%;height:100%;display:block}
-.pip-card h3{font:800 18px Manrope;margin:0 0 5px;color:#233627}
-.pip-card p{font-size:13px;color:var(--muted);margin:0}
-
-.chat{padding:0;overflow:hidden}
-.chat-head{padding:14px 18px;background:#445436;color:#fff;display:flex;justify-content:space-between;align-items:center}
-.chat-head b{font-size:14px}
-.chat-head span{font-size:11px;color:#d6e3cc}
-.chat-board-picker{display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(247,241,229,.72);border-bottom:1px solid var(--line,#d9d0bf);flex-wrap:wrap}
-.chat-board-picker label{font-size:12px;font-weight:700;color:var(--ink,#5c4738)}
-.chat-board-picker label span{font-weight:400;color:var(--muted,#857b6d);margin-left:5px}
-.chat-board-picker select{min-width:220px;max-width:100%;padding:8px 11px;border:1px solid var(--line,#cfc5b3);border-radius:10px;background:#fffdfa;color:var(--ink,#5c4738);font:inherit;font-size:13px}
-.messages{height:280px;overflow:auto;padding:16px;background:rgba(255,253,248,.92);display:flex;flex-direction:column;gap:10px}
-.bubble{max-width:86%;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.45}
-.bubble.pipmsg{align-self:stretch;max-width:100%;background:#fffdf8;border:1px solid #d8dfce;color:#263526;padding:15px 16px;box-shadow:0 3px 12px rgba(47,65,39,.06)}
-.bubble.usermsg{align-self:flex-end;background:#4d6e3e;color:#fff}
-.pip-answer{display:grid;gap:10px}
-.pip-answer h3{font-size:14px;line-height:1.3;margin:8px 0 0;color:#3f6136;display:flex;align-items:center;gap:7px}
-.pip-answer h3:first-child{margin-top:0}
-.pip-answer p{margin:0;line-height:1.55}
-.pip-answer ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
-.pip-answer li{background:#f5f6ef;border:1px solid #e3e7d9;border-radius:9px;padding:8px 10px;line-height:1.45}
-.pip-answer li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#78966a;margin:0 8px 2px 0}
-.pip-answer strong{color:#314d2d}
-.pip-answer code{background:#edf1e7;border-radius:4px;padding:1px 4px;font-size:12px}
-.pip-answer .pip-note{padding:9px 11px;background:#f2f0e5;border-left:3px solid #b39a5a;border-radius:7px;font-size:12px;color:#625637}
-.pip-answer .pip-kicker{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#71816a}
-.pip-mini-chart{background:#f7f8f2;border:1px solid #e0e6d7;border-radius:11px;padding:11px 12px;display:grid;gap:9px}
-.pip-chart-title{font-size:12px;font-weight:800;color:#405c38}
-.pip-chart-row{display:grid;gap:4px}
-.pip-chart-head{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;line-height:1.3}
-.pip-chart-head span{color:#52634b}
-.pip-chart-head strong{color:#314d2d;white-space:nowrap}
-.pip-chart-track{height:7px;background:#e4e9dc;border-radius:99px;overflow:hidden}
-.pip-chart-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#9bb88c,#557b48)}
-
-.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
-.chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
-.chat-form button{background:var(--leaf);color:white;border:0;border-radius:10px;padding:0 18px;font-size:13px;font-weight:700}
-.suggestions{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 13px;background:#fff}
-.suggestions button{border:1px solid var(--line);background:#f6faf3;border-radius:99px;padding:6px 11px;font-size:11px;font-weight:700;color:#416635}
-.suggestions button:hover{background:#e2eedb}
-
-.footer{padding:20px 0 6px;text-align:center;color:#fffaf0;font-size:11px;font-weight:700;text-shadow:0 1px 6px rgba(24,34,18,.6)}
-.mobile-nav{display:none}
-
-/* Walking Mascot Guide: Pip */
-#pipGuide{
-  position:fixed;left:245px;bottom:14px;z-index:45;display:none;
-  align-items:flex-end;gap:8px;max-width:min(620px,calc(100vw - 260px));
-  pointer-events:none;transition:left .6s cubic-bezier(.22,.8,.26,1),bottom .55s ease;
-}
-#pipGuide .guide-avatar{
-  width:210px;height:255px;flex:0 0 210px;background:transparent;
-  pointer-events:auto;cursor:pointer;filter:drop-shadow(0 10px 14px rgba(24,35,22,.28));
-}
-#pipGuide .guide-avatar canvas{width:100%;height:100%;display:block}
-#pipGuide .guide-copy{
-  pointer-events:auto;position:relative;max-width:320px;margin-bottom:78px;
-  padding:16px 18px;color:#273828;
-  background:rgba(252,248,239,.96);border:1px solid #fff;
-  border-radius:22px;
-  box-shadow:0 12px 30px rgba(28,43,25,.22);
-}
-#pipGuide .guide-copy:after{
-  content:"";position:absolute;left:-12px;bottom:28px;
-  border-width:10px 12px 10px 0;border-style:solid;
-  border-color:transparent rgba(252,248,239,.96) transparent transparent;
-}
-#pipGuide.flip-bubble{flex-direction:row-reverse}
-#pipGuide.flip-bubble .guide-copy:after{
-  left:auto;right:-12px;
-  border-width:10px 0 10px 12px;
-  border-color:transparent transparent transparent rgba(252,248,239,.96);
-}
-#pipGuide strong{display:block;font:800 16px Manrope,sans-serif;margin-bottom:4px;color:#223622}
-#pipGuide p{margin:0;font-size:13px;line-height:1.45;color:#425442}
-#pipGuide .guide-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
-#pipGuide button{
-  border:1px solid #c5d4be;border-radius:99px;padding:7px 14px;
-  background:#fff;color:#35572c;font-size:12px;font-weight:800;pointer-events:auto;
-}
-#pipGuide button.primary{background:var(--leaf);color:#fff;border-color:var(--leaf)}
-#tourSpotlight{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}
-#tourSpotlight.active{display:block}
-#tourSpotlight .tour-label{
-  position:absolute;top:16px;left:50%;transform:translateX(-50%);
-  background:rgba(55,66,44,.95);color:#fff;padding:9px 18px;border-radius:99px;
-  font-size:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22);
-}
-#pipToggle{
-  position:fixed;right:20px;bottom:20px;z-index:44;display:inline-flex;align-items:center;gap:7px;
-  border:1px solid rgba(255,255,255,.85);border-radius:99px;padding:10px 16px;
-  background:var(--leaf);color:#fff;font-size:13px;font-weight:800;
-  box-shadow:0 6px 20px rgba(32,54,24,.28);
-}
-
-@media(max-width:1120px){
-  .sidebar{width:205px}
-  main{margin-left:228px}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .grid3{grid-template-columns:1fr 1fr}
-}
-@media(max-width:760px){
-  .sidebar{display:none}
-  main{margin:0;padding-bottom:74px}
-  .content{padding:14px 12px 110px}
-  .kpis{gap:10px}
-  .grid2,.grid3{grid-template-columns:1fr}
-  .assistant{grid-template-columns:1fr}
-  #pipGuide{left:6px;bottom:68px;gap:2px;max-width:calc(100vw - 12px)}
-  #pipGuide .guide-avatar{width:140px;height:175px;flex-basis:140px}
-  #pipGuide .guide-copy{max-width:min(235px,calc(100vw - 150px));padding:11px 12px;margin-bottom:46px}
-  #pipToggle{right:14px;bottom:74px}
-  .mobile-nav{
-    display:flex;position:fixed;bottom:0;left:0;right:0;height:62px;
-    background:rgba(248,242,231,.96);backdrop-filter:blur(12px);
-    border-top:1px solid var(--line);z-index:30;justify-content:space-around;
-    padding-bottom:env(safe-area-inset-bottom);
-  }
-  .mobile-nav button{
-    border:0;background:none;color:#5e6c62;font-size:10px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;
-  }
-  .mobile-nav button.active{color:var(--leaf);font-weight:800}
-  .mobile-nav span{font-size:16px}
-}
-</style>
-</head>
-<body>
-<!-- Illustrated NYC street backdrop -->
-<div id="bg" aria-hidden="true"></div>
-
-<!-- Guided Tour Banner -->
-<div id="tourSpotlight"><div class="tour-label" id="tourLabel">Welcome to Rodent Watch</div></div>
-
-<!-- Walking Mascot Guide: Pip -->
-<div id="pipGuide" aria-live="polite">
-  <div class="guide-avatar" id="pipAvatar" title="Click Pip to start or advance the tour" aria-label="Pip the mouse assistant"></div>
-  <div class="guide-copy">
-    <strong id="pipGuideTitle">Hi, I’m Pip.</strong>
-    <p id="pipGuideText">Need help understanding today’s board priorities or the evidence behind them?</p>
-    <div class="guide-actions">
-      <button class="primary" id="tourStart">Take the Tour ▶</button>
-      <button id="tourLater">Maybe Later</button>
-    </div>
+<section class="page active" id="page-overview" data-page="overview">
+  <div class="r1">
+    <div class="card brief"><h2 class="f">Today's Action Brief</h2><div class="al" id="al">Loading…</div><button class="btn a" id="take">⚡ Take Action</button></div>
+    <div class="card kpi"><span>Complaints · last 7 days</span><b id="k1">—</b><span id="d1"></span><svg class="spark" id="sp1" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div>
+    <div class="card kpi"><span>Complaints · last 28 days</span><b id="k2">—</b><span id="d2"></span><svg class="spark" id="sp2" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div>
+    <div class="card kpi"><span>Crews proposed · city-wide</span><b id="k3">—</b><span id="d3"></span><div class="bar0"><i id="pg" style="width:0"></i></div></div>
   </div>
-</div>
-<button id="pipToggle" aria-label="Talk to Pip">✦ Ask Pip</button>
+  <div class="overview-grid">
+    <section class="card"><div class="card-head"><h2 class="f">What needs attention?</h2><span class="muted" id="ov-window">Live 7-day window</span></div><div id="ov-priorities" class="overview-priorities"><p class="muted">Waiting for live data…</p></div><button class="text-link" data-go="board">Explore all 59 Community Boards →</button></section>
+    <section class="card"><div class="card-head"><h2 class="f">Historical snapshot</h2><span class="muted">2020 – 1 Dec 2026</span></div><div class="overview-stats" id="ov-stats"><div><b>246,191</b><span>grouped complaints</span></div><div><b>5</b><span>complaint descriptors</span></div><div><b>59</b><span>Community Boards</span></div></div><p class="muted small">Historical patterns are separate from live 7-day operational counts.</p><button class="text-link" data-go="analytics">Open detailed complaint analysis →</button></section>
+  </div>
+  <section class="card data-strip"><h2 class="f">Data status</h2><div id="ov-data-status" class="status-grid"><span>NYC 311 <b>Loading</b></span><span>Weather <b>Loading</b></span><span>Historical cube <b>Loading</b></span><span>Board baseline <b>Loading</b></span></div></section>
+</section>
 
-<div class="layout">
-  <aside class="sidebar">
-    <div class="brand">
-      <svg class="brand-ears" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
-        <circle cx="27" cy="19" r="12" fill="none" stroke="currentColor" stroke-width="5"/>
-        <path d="M36 28 L50 40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-        <path d="M21 21c0-6 4-9 11-9 0 6-4 10-11 9z"/>
-      </svg>
-      <b>Rodent<br>Watch</b>
-    </div>
-    <nav class="nav" id="sideNav">
-      <button class="active" data-page="overview">
-        <span class="ico"><svg viewBox="0 0 24 24"><path class="fill" d="M12 3.5 3.5 10.5h2.5V20h4.5v-5.5h3V20H18v-9.5h2.5L12 3.5Z"/></svg></span>
-        Overview
-      </button>
-      <button data-page="analytics">
-        <span class="ico"><svg viewBox="0 0 24 24"><rect class="fill" x="4" y="11" width="3.8" height="9" rx="1.2"/><rect class="fill" x="10.1" y="5" width="3.8" height="15" rx="1.2"/><rect class="fill" x="16.2" y="8" width="3.8" height="12" rx="1.2"/></svg></span>
-        Complaint Analytics
-      </button>
-      <button data-page="boards">
-        <span class="ico"><svg viewBox="0 0 24 24"><path class="fill" d="M12 2.5A7 7 0 0 0 5 9.5c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg></span>
-        Board Monitoring
-      </button>
-      <button data-page="response">
-        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 9.5h17"/><circle class="fill" cx="8.5" cy="13.5" r="1.1"/><circle class="fill" cx="12" cy="13.5" r="1.1"/><circle class="fill" cx="15.5" cy="13.5" r="1.1"/><circle class="fill" cx="8.5" cy="17" r="1.1"/><circle class="fill" cx="12" cy="17" r="1.1"/></svg></span>
-        Response Planning
-      </button>
-      <!-- Icon nón bảo hộ màu vàng kem ấm như ảnh mẫu -->
-      <button data-page="field">
-        <span class="ico" style="color:#e9bc74"><svg viewBox="0 0 24 24"><path class="fill" d="M6.5 13.5a5.5 5.5 0 0 1 11 0v1h-11v-1Z"/><path class="fill" d="M10.8 6.5h2.4v4h-2.4z"/><rect class="fill" x="4.5" y="14.2" width="15" height="2" rx="1"/><path d="M7 18.5h10l1.2 2H5.8L7 18.5Z" stroke="#e9e2cf" stroke-width="1.7"/></svg></span>
-        Field Operations
-      </button>
-      <button data-page="pip">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 11c0-3.3 3.1-6 7-6s7 2.7 7 6-3.1 6-7 6c-1.1 0-2.1-.2-3-.6L4.5 18l1-3.1C4.6 13.9 4 12.5 4 11Z"/><circle class="fill" cx="8.5" cy="11" r="1"/><circle class="fill" cx="11.2" cy="11" r="1"/><circle class="fill" cx="13.9" cy="11" r="1"/><path d="M16.5 15.5c1.8-.8 3-2.3 3-4.1 0-1.5-.9-2.8-2.2-3.6"/></svg></span>
-        Ask Pip
-      </button>
-      <button data-page="method">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 5.5A2.5 2.5 0 0 1 6 3h5.5v16.5H6a2.5 2.5 0 0 0-2.5 2V5.5Z"/><path d="M20.5 5.5A2.5 2.5 0 0 0 18 3h-5.5v16.5H18a2.5 2.5 0 0 1 2.5 2V5.5Z"/><path d="M6.5 7.5h2.5M6.5 11h2.5M15 7.5h2.5M15 11h2.5"/></svg></span>
-        Data & Methodology
-      </button>
-    </nav>
-    <div class="sidebar-bottom">
-      <strong>“What you do makes a difference, and you have to decide what kind of difference you want to make.”</strong>
-      <span>— Jane Goodall</span>
-    </div>
-  </aside>
+<section class="page" id="page-analytics" data-page="analytics">
+  <div class="page-heading"><div><h1 class="f">Complaint Analytics</h1><p>Explore historical complaint patterns and how they change across time, type and borough.</p></div></div>
+  <div class="filter-line"><span>Active filters</span><b id="flt">All records</b><span class="muted">Select a chart segment or bar to cross-filter the other charts.</span></div>
+  <div class="analytics-grid">
+    <section class="card chart-card"><h2 class="f">Complaints by descriptor</h2><div class="don"><svg id="dn" viewBox="0 0 100 100"></svg><div class="lg" id="lg"></div></div></section>
+    <section class="card chart-card"><h2 class="f">Monthly pattern · average per year</h2><div class="bars tall" id="mb"></div></section>
+    <section class="card chart-card"><h2 class="f">By weekday · average per day</h2><div class="bars tall" id="wb"></div></section>
+    <section class="card chart-card"><h2 class="f">Year-over-year volume</h2><div class="bars tall" id="yb"></div></section>
+    <section class="card chart-card borough-chart"><h2 class="f">Complaints by borough</h2><div id="bb"></div></section>
+  </div>
+  <p class="section-note">The cube contains 246,191 grouped historical records. December 2026 is partial and excluded from monthly averages. A borough selection also filters the map's historical chart context; map shading itself remains live 7-day data.</p>
+</section>
 
-  <main>
-    <div class="content">
-      <!-- PAGE 1: OVERVIEW -->
-      <section class="page active" id="page-overview">
-        <div class="hero">
-          <div class="hero-copy">
-            <h1>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="#78b159" aria-hidden="true"><path d="M19.5 4.5c-5.5 0-10.5 2.2-13 6.8-1.4 2.6-1.5 5.6-.5 8.2l1.8-1.8c1.9-1.9 4.5-3 7.2-3 2.5 0 4.5-2 4.5-4.5V4.5Z"/></svg>
-              A Cleaner, Healthier New York
-            </h1>
-            <p>Historical evidence and current public signals to support NYC rodent-control decisions. A person approves every deployment.</p>
-          </div>
-          <div class="hero-controls">
-            <select id="globalMonthSelect" class="pill-select" aria-label="Filter by Month">
-              <option value="All">All Months (2020–2026)</option>
-            </select>
-            <select id="globalBoroughSelect" class="pill-select" aria-label="Filter by Borough">
-              <option value="All">All Boroughs</option>
-              <option value="MANHATTAN">Manhattan</option>
-              <option value="BROOKLYN">Brooklyn</option>
-              <option value="QUEENS">Queens</option>
-              <option value="BRONX">Bronx</option>
-              <option value="STATEN ISLAND">Staten Island</option>
-            </select>
-            <button type="button" class="leaf-reset-btn" id="resetFiltersBtn" title="Reset all active filters">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-              <span>Reset Data</span>
-              <span class="reset-badge" id="resetBadge" style="display:none">0</span>
-            </button>
-            <button type="button" class="leaf-reset-btn" id="refreshLiveBtn" style="background:#315f76" title="Fetch current Rodent complaints from NYC Open Data">↻ Refresh live data</button>
-            <span id="liveDataStatus" style="font-size:11px;font-weight:800;color:#89621d;white-space:nowrap">Checking NYC 311…</span>
-            <button type="button" class="leaf-reset-btn" id="takeActionBtn" style="background:#a66a2d;" title="Open today’s operational action plan"><span>✓ Take Action</span></button>
-            <button type="button" class="leaf-reset-btn" id="actionBriefBtn" style="background:#3f6136;" title="Quick summary of today's required actions">
-              <span>&#9889; Today&rsquo;s Action Brief</span>
-            </button>
-          </div>
-        </div>
+<section class="page" id="page-board" data-page="board">
+  <div class="page-heading"><div><h1 class="f">Board Monitoring</h1><p>Compare all 59 NYC Community Boards using live complaint volume and the 105-week historical baseline.</p></div><select id="bsel"><option value="">All boroughs</option><option>BRONX</option><option>BROOKLYN</option><option>MANHATTAN</option><option>QUEENS</option><option>STATEN ISLAND</option></select></div>
+  <div class="board-layout">
+    <section class="card map-card"><div class="card-head"><h2 class="f">NYC Community Board map</h2><span class="muted">Live 7-day count vs P90</span></div><svg id="map" viewBox="0 0 400 398" role="img" aria-label="NYC community board map"></svg><p class="section-note">Darker green means the live 7-day count is higher relative to that board's P90 baseline. Select a board to filter historical charts by borough.</p></section>
+    <section class="card"><h2 class="f">Highest activity · selected borough</h2><div id="t3" class="top-board-list">Waiting for live data…</div><div class="legend-note"><span class="legend-dot"></span> Live 7-day complaints <span class="legend-dot pale"></span> Lower relative activity</div></section>
+  </div>
+  <section class="card table-card"><div class="card-head"><div><h2 class="f">Community Board comparison</h2><p class="muted small">All boards with live counts, baseline thresholds and relative activity.</p></div><input id="board-search" type="search" placeholder="Search board or borough…"></div><div class="tw"><table><thead><tr><th>Community Board</th><th>Borough</th><th>Complaints · 7d</th><th>P75</th><th>P90</th><th>7d / P90</th><th>Activity</th></tr></thead><tbody id="board-rows"><tr><td colspan="7">Waiting for live data…</td></tr></tbody></table></div></section>
+</section>
 
-        <div class="active-chips-row" id="filterChips"></div>
-        <p id="liveDataNote" class="legend-note" style="margin:0 0 12px;color:#fff;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.4)">Connecting to NYC Open Data live API…</p>
+<section class="page" id="page-response" data-page="response">
+  <div class="page-heading"><div><h1 class="f">Response Planning</h1><p>Review proposed priorities and shared crew allocation. Recommendations are decision support, not dispatch orders.</p></div><button class="btn a" id="plan">Review proposed plan</button></div>
+  <div class="response-kpis">
+    <div class="card"><span>Monitored boards</span><b id="rp-monitored">—</b></div><div class="card"><span>7-day complaints · monitored</span><b id="m7">—</b><svg class="spark" id="sp3" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div><div class="card"><span>Shared crews proposed</span><b id="cs">—</b><div class="bar0"><i id="pg2" style="width:0"></i></div></div><div class="card"><span>Boards requiring review</span><b id="rp-review">—</b></div>
+  </div>
+  <section class="card table-card"><div class="card-head"><div><h2 class="f">Priority and allocation plan</h2><p class="muted small">Sorted by policy priority, baseline ratio and operational context.</p></div><span class="pill" id="rp-status">Waiting for live data</span></div><div class="tw"><table><thead><tr><th>Rank</th><th>Board</th><th>7d</th><th>P75 / P90</th><th>Priority</th><th>Crew proposal</th><th>Decision rationale</th></tr></thead><tbody id="rp-rows"><tr><td colspan="7">Waiting for live data…</td></tr></tbody></table></div><p class="section-note">Weather and operational sheet notes can adjust the policy level. Conflicting RAISE/LOWER notes require manual review. A crew proposal is not a dispatch.</p></section>
+  <section class="card"><h2 class="f">How the recommendation is calculated</h2><div class="policy-grid"><div><b>1 · Baseline</b><p>Compare the current 7-day count with the board's P75 and P90 weekly thresholds from the 105-week baseline.</p></div><div><b>2 · Context</b><p>Apply the configured weather adjustment and explicit operational notes from the planning sheet.</p></div><div><b>3 · Capacity</b><p>Propose crews for eligible Medium/High boards while respecting the shared city-wide crew limit.</p></div><div><b>4 · Human review</b><p>Operations leadership reviews the evidence and decides whether to dispatch or change the proposal.</p></div></div></section>
+</section>
 
-        <!-- 4 KPI Cards -->
-        <div class="kpis" id="overviewKpis">
-          <article class="kpi" data-kpi="records">
-            <!-- Silhouette chuột ngang có đuôi cong đúng dáng chuột -->
-            <div class="kpi-badge">
-              <svg viewBox="0 0 56 40" aria-hidden="true">
-                <path class="fill" d="M45.5 16.5c1.8 0 3.2.8 4.2 1.8.8.8 1.5 1.1 2.2.9-.5 1.5-1.8 2.4-3.4 2.4-.5 2.4-2.2 4.4-4.6 5.4l1.2 4.6h-2.3l-1.4-4.1c-1.8.4-3.8.5-5.8.5h-6.5l-1.5 4.1h-2.2l1.2-4.3c-3.8-.5-6.9-2.2-8.4-4.8-1.4-2.5-1.2-5.6.3-8.1 1.6-2.7 4.8-4.5 8.8-4.7l1.6-3.4 2.1.9-1.2 2.6c2.2.2 4.2.9 5.8 1.9l1.4-2.9 2 .9-1.3 2.7c1.6.7 3 1.2 3.3 1.4ZM38.5 17.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/>
-                <path d="M14.5 23.5c-4.8.4-8.8 2.5-9.8 6-.9 3 1.2 5.4 4.2 4.6 1.8-.5 2.7-2 2.2-3.4" stroke-width="2.1"/>
-              </svg>
-            </div>
-            <div class="kpi-body">
-              <div class="kpi-value" id="kpiRecords">246,192</div>
-              <div class="kpi-label">Total 311 Complaints</div>
-              <div class="kpi-trend-row">
-                <span class="kpi-delta" id="kpiRecordsNote">↑ 100% dataset</span>
-                <svg class="kpi-spark" viewBox="0 0 64 22"><path d="M2 18 L14 13 L25 16 L38 9 L50 11 L62 4" fill="none" stroke="#669150" stroke-width="2" stroke-linecap="round"/><path d="M2 18 L14 13 L25 16 L38 9 L50 11 L62 4 L62 21 L2 21 Z" fill="rgba(102,145,80,.18)"/></svg>
-              </div>
-            </div>
-          </article>
-
-          <article class="kpi" data-kpi="boards">
-            <div class="kpi-badge">
-              <svg viewBox="0 0 24 24" style="width:28px;height:28px"><path class="fill" d="M12 2.5A7 7 0 0 0 5 9.5c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>
-            </div>
-            <div class="kpi-body">
-              <div class="kpi-value" id="kpiResBoards">59</div>
-              <div class="kpi-label">Residential Boards</div>
-              <div class="kpi-trend-row">
-                <span class="kpi-delta" id="kpiResBoardsNote">↑ 5 NYC boroughs</span>
-                <svg class="kpi-spark" viewBox="0 0 64 22"><path d="M2 17 L15 11 L28 15 L40 10 L52 12 L62 5" fill="none" stroke="#669150" stroke-width="2" stroke-linecap="round"/><path d="M2 17 L15 11 L28 15 L40 10 L52 12 L62 5 L62 21 L2 21 Z" fill="rgba(102,145,80,.18)"/></svg>
-              </div>
-            </div>
-          </article>
-
-          <article class="kpi" data-kpi="opboards">
-            <div class="kpi-badge solid">
-              <svg viewBox="0 0 24 24"><path d="m6.5 12.5 3.6 3.6 7.4-7.6" stroke="#fff" stroke-width="2.6"/></svg>
-            </div>
-            <div class="kpi-body">
-              <div class="kpi-value" id="kpiOpBoards">—</div>
-              <div class="kpi-label">Operational Boards</div>
-              <div class="kpi-trend-row">
-                <span class="kpi-delta" id="kpiOpBoardsNote">Crew capacity is read from the Sheet</span>
-                <svg class="kpi-spark" viewBox="0 0 64 22"><path d="M2 18 L16 12 L29 16 L42 12 L52 13 L62 4" fill="none" stroke="#669150" stroke-width="2" stroke-linecap="round"/><path d="M2 18 L16 12 L29 16 L42 12 L52 13 L62 4 L62 21 L2 21 Z" fill="rgba(102,145,80,.18)"/></svg>
-              </div>
-            </div>
-          </article>
-
-          <article class="kpi" data-kpi="types">
-            <div class="kpi-badge">
-              <svg viewBox="0 0 24 24" style="width:28px;height:28px"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2.2"/></svg>
-            </div>
-            <div class="kpi-body">
-              <div class="kpi-value" id="kpiCategories">5</div>
-              <div class="kpi-label">Complaint Categories</div>
-              <div class="kpi-trend-row">
-                <span class="kpi-delta" id="kpiCategoriesNote">● 2020–2026</span>
-                <svg class="kpi-spark" viewBox="0 0 64 22"><path d="M2 18 L14 12 L27 16 L39 11 L51 12 L62 4" fill="none" stroke="#669150" stroke-width="2" stroke-linecap="round"/><path d="M2 18 L14 12 L27 16 L39 11 L51 12 L62 4 L62 21 L2 21 Z" fill="rgba(102,145,80,.18)"/></svg>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <div class="grid3" id="overviewChartsRow">
-          <article class="panel" id="panel-monthly">
-            <div class="panel-head">
-              <h2>Complaints Trend</h2>
-              <span>Click point to filter</span>
-            </div>
-            <div class="chart-wrap short"><canvas id="monthlyChart"></canvas></div>
-            <div class="legend-note">Average complaints per complete year by month; December uses six complete years.</div>
-          </article>
-
-          <article class="panel" id="panel-types">
-            <div class="panel-head">
-              <h2>Complaint Types</h2>
-              <span>Click slice to filter</span>
-            </div>
-            <div class="chart-wrap short"><canvas id="typeChart"></canvas></div>
-            <div class="legend-note">Distribution of the five complaint categories.</div>
-          </article>
-
-          <article class="panel" id="panel-borough">
-            <div class="panel-head">
-              <h2>By Borough</h2>
-              <span>Click bar to filter</span>
-            </div>
-            <div class="chart-wrap short"><canvas id="boroughChart"></canvas></div>
-            <div class="legend-note">Share across 59 residential boards.</div>
-          </article>
-        </div>
-
-        <div class="grid2" style="margin-top:14px">
-          <article class="panel" id="panel-alerts">
-            <div class="panel-head"><h2>Operational Attention</h2><span>Linked to active borough/board filter</span></div>
-            <div id="dynamicAlerts"></div>
-          </article>
-          <article class="panel">
-            <div class="panel-head"><h2>Priority Signals</h2><span>Evidence for action</span></div>
-            <div class="metric-line"><span>Seasonality</span><b>Identify recurring periods of elevated complaints</b></div>
-            <div class="metric-line"><span>Geography</span><b>Locate boroughs and boards requiring attention</b></div>
-            <div class="metric-line"><span>Deployment</span><b>Compare operational capacity with local demand</b></div>
-          </article>
-        </div>
-      </section>
-
-      <!-- PAGE 2: COMPLAINT ANALYTICS -->
-      <section class="page" id="page-analytics">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Historical evidence</div>
-            <h1>Complaint Analytics</h1>
-            <p>Explore historical descriptor, month, borough and weekday totals. Combined multi-filter intersections are not available in the saved aggregate snapshot.</p>
-          </div>
-          <button type="button" class="leaf-reset-btn" onclick="resetAllFilters()">Reset Data ↺</button>
-        </div>
-        <div class="kpis" id="categoryKpis">
-          <article class="kpi" data-type="Rat sighting">
-            <div class="kpi-badge"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19c.5-3 2-4.5 4-4.5S11.5 16 12 19M12 19c.5-3 2-4.5 4-4.5s3.5 1.5 4 4.5"/></svg></div>
-            <div class="kpi-body">
-              <div class="kpi-value" id="catVal0">155,577</div>
-              <div class="kpi-label">Rat Sighting</div>
-              <div class="kpi-trend-row"><span class="kpi-delta">63.2% · Click to filter</span></div>
-            </div>
-          </article>
-          <article class="kpi" data-type="Condition attracting rodents">
-            <div class="kpi-badge"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M4 20V8l8-4 8 4v12"/><path d="M8 20v-6h8v6"/></svg></div>
-            <div class="kpi-body">
-              <div class="kpi-value" id="catVal1">46,094</div>
-              <div class="kpi-label">Condition Attracting</div>
-              <div class="kpi-trend-row"><span class="kpi-delta">18.7% · Click to filter</span></div>
-            </div>
-          </article>
-          <article class="kpi" data-type="Signs of rodents">
-            <div class="kpi-badge"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M4 18c2-4 4-6 8-6s6 2 8 6"/><circle cx="12" cy="8" r="2"/></svg></div>
-            <div class="kpi-body">
-              <div class="kpi-value" id="catVal2">26,984</div>
-              <div class="kpi-label">Signs of Rodents</div>
-              <div class="kpi-trend-row"><span class="kpi-delta">11.0% · Click to filter</span></div>
-            </div>
-          </article>
-          <article class="kpi" data-type="Mouse sighting">
-            <div class="kpi-badge"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><circle cx="12" cy="12" r="6"/><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="6.5" r="3"/></svg></div>
-            <div class="kpi-body">
-              <div class="kpi-value" id="catVal3">17,481</div>
-              <div class="kpi-label">Mouse Sighting</div>
-              <div class="kpi-trend-row"><span class="kpi-delta">7.1% · Click to filter</span></div>
-            </div>
-          </article>
-        </div>
-        <div class="grid2">
-          <article class="panel">
-            <div class="panel-head"><h2>Monthly complaint pattern</h2><span>Click month to filter</span></div>
-            <div class="chart-wrap"><canvas id="seasonChart"></canvas></div>
-          </article>
-          <article class="panel">
-            <div class="panel-head"><h2>Average complaints by weekday</h2><span>Click weekday to filter</span></div>
-            <div class="chart-wrap"><canvas id="weekdayChart"></canvas></div>
-          </article>
-        </div>
-        <div class="grid2" style="margin-top:14px">
-          <article class="panel">
-            <div class="panel-head"><h2>Seasonality & Peak Window</h2><span>Historical evidence note</span></div>
-            <div class="alert green">
-              <div>i</div>
-              <div><b>Seasonality is clearly visible</b>Complaint totals peak during the warm summer months of July (26,628) and August (26,612) across the 2020–2026 aggregation. This is a descriptive seasonal pattern rather than standalone proof of causation.</div>
-            </div>
-            <div class="metric-line"><span>Peak summer quarter (Jun–Aug)</span><b>78,795 complaints (32.0%)</b></div>
-            <div class="metric-line"><span>Winter trough (Dec–Feb)</span><b>42,957 complaints (17.4%)</b></div>
-          </article>
-          <article class="panel">
-            <div class="panel-head"><h2>Weather & Reporting Cadence</h2><span>Notebook statistical check</span></div>
-            <div class="alert">
-              <div>i</div>
-              <div><b>Weather relationship requires care</b>Ambient temperature showed a positive overall correlation across the year, but the within-month relationship was substantially weaker. Daily rainfall correlations were near zero in notebook tests.</div>
-            </div>
-            <div class="metric-line"><span>Highest reporting weekday</span><b>Monday (114.2 avg / day)</b></div>
-            <div class="metric-line"><span>Lowest reporting weekday</span><b>Saturday (69.6 avg / day)</b></div>
-          </article>
-        </div>
-      </section>
-
-      <!-- PAGE 3: BOARD MONITORING -->
-      <section class="page" id="page-boards">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Community board inspector</div>
-            <h1>Board Monitoring</h1>
-            <p>Select a borough and a community board to inspect its historical profile and threshold levels.</p>
-          </div>
-          <button type="button" class="leaf-reset-btn" id="bmResetBtn">Reset Selection &#8634;</button>
-        </div>
-
-        <article class="panel" style="margin-bottom:14px">
-          <div class="panel-head">
-            <h2>Select area</h2>
-            <span id="bmScopeBadge">59 boards across 5 boroughs</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-            <div>
-              <label for="bmBoroughSelect" style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted)">1. Borough (Area)</label>
-              <select id="bmBoroughSelect" class="pill-select" style="width:100%">
-                <option value="">Choose a borough&hellip;</option>
-                <option value="BROOKLYN">Brooklyn (18 boards)</option>
-                <option value="MANHATTAN">Manhattan (12 boards)</option>
-                <option value="QUEENS">Queens (14 boards)</option>
-                <option value="BRONX">Bronx (12 boards)</option>
-                <option value="STATEN ISLAND">Staten Island (3 boards)</option>
-              </select>
-            </div>
-            <div>
-              <label for="bmBoardSelect" style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted)">2. Community Board (Sub-area)</label>
-              <select id="bmBoardSelect" class="pill-select" style="width:100%" disabled>
-                <option value="">Choose a borough first&hellip;</option>
-              </select>
-            </div>
-          </div>
-        </article>
-
-        <div id="bmViewport"></div>
-      </section>
-
-      <!-- PAGE 4: RESPONSE PLANNING -->
-      <section class="page" id="page-response">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Decision support</div>
-            <h1>Response Planning</h1>
-            <p>Review operational capacity and prepare transparent, auditable deployment decisions.</p>
-          </div>
-          <span class="pill">Decision Policy v1</span>
-        </div>
-        <div class="grid2">
-          <article class="panel">
-            <div class="panel-head"><h2>Historical P90 threshold by board</h2><span>Complaints per calendar week · 105-week baseline</span></div>
-            <div class="chart-wrap"><canvas id="crewChart"></canvas></div>
-          </article>
-          <article class="panel">
-            <div class="panel-head"><h2>Decision inputs</h2><span>Current operational fields</span></div>
-            <div class="metric-line"><span>Sensitive sites*</span><b id="respSites">Loading from Sheet…</b></div>
-            <div class="metric-line"><span>Inspection history*</span><b id="respBoards">Loading from Sheet…</b></div>
-            <div class="metric-line"><span>Crew demand</span><b>Set by crews_needed in the Sheet</b></div>
-            <div class="metric-line"><span>Crew availability</span><b id="respCrews">—</b></div>
-            <div class="metric-line"><span>Rehearsal overrides</span><b>Weather & crew fields</b></div>
-          </article>
-        </div>
-        <article class="panel" style="margin-top:14px">
-          <div class="panel-head"><h2>Recommended deployment</h2><span>Live sources refresh on page load</span></div>
-          <div class="alert"><div>i</div><div><b>Dispatch recommendation is intentionally withheld.</b>Live NYC 311 counts, the Open-Meteo forecast and the published Sheet are checked on page load. If a required input is unavailable, the allocation is withheld.</div></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Board</th><th>Priority score</th><th>Recommended crews</th><th>Reason</th><th>Policy status</th></tr></thead>
-              <tbody><tr><td colspan="5" style="text-align:center;color:#78877b;padding:20px">Waiting for live sources and operational Sheet</td></tr></tbody>
-            </table>
-          </div>
-        </article>
-      </section>
-
-      <!-- PAGE 5: FIELD OPERATIONS -->
-      <section class="page" id="page-field">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Field team workspace</div>
-            <h1>Field Operations</h1>
-            <p>A simplified view for staff checking board information on desktop or mobile.</p>
-          </div>
-        </div>
-        <div class="grid2">
-          <article class="panel">
-            <div class="panel-head"><h2>Board checklist</h2><span>Example workflow</span></div>
-            <div class="metric-line"><span>1. Confirm assigned board</span><b>Check dispatch record</b></div>
-            <div class="metric-line"><span>2. Review latest inspection</span><b>Check date & notes</b></div>
-            <div class="metric-line"><span>3. Check sensitive locations</span><b>Review local context</b></div>
-            <div class="metric-line"><span>4. Confirm available crew</span><b>Coordinate with supervisor</b></div>
-            <div class="metric-line"><span>5. Record completion</span><b>Update the approved system</b></div>
-          </article>
-          <article class="panel">
-            <div class="panel-head"><h2>Field information</h2><span>Sample notes</span></div>
-            <div class="alert red"><div>!</div><div><b>Brooklyn 03</b>School kitchen complaint reported — marked fictional in the supplied sample input.</div></div>
-            <div class="alert green"><div>✓</div><div><b>Staten Island 01</b>Note says no change needed; marked fictional in the sample input.</div></div>
-          </article>
-        </div>
-        <article class="panel" style="margin-top:14px">
-          <div class="panel-head"><h2>Board quick lookup</h2><span>Tap a row to filter</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Board</th><th>Borough</th><th>Inspection age</th><th>Crews needed</th><th>Notes</th></tr></thead>
-              <tbody id="fieldRows"></tbody>
-            </table>
-          </div>
-        </article>
-      </section>
-
-      <!-- PAGE 6: ASK PIP -->
-      <section class="page" id="page-pip">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Assistant</div>
-            <h1>Ask Pip</h1>
-            <p>Your friendly neighbourhood guide to help interpret the charts and active filters.</p>
-          </div>
-          <span class="pill gray">AI explains · code decides</span>
-        </div>
-        <div class="assistant">
-          <aside class="pip-card">
-            <div class="pip-portrait" id="pipPortrait"></div>
-            <div>
-              <h3>Hello, I’m Pip!</h3>
-              <p>I can explain the active filters, guide you through the charts, and help you inspect any Community Board.</p>
-            </div>
-          </aside>
-          <article class="panel chat">
-            <div class="chat-head"><b>Rodent Watch Assistant</b><span>● Live workspace context</span></div>
-            <div class="chat-board-picker">
-              <label for="pipBoardSelect">Community Board <span>Optional · leave as Citywide</span></label>
-              <select id="pipBoardSelect" aria-label="Choose a Community Board for Pip">
-                <option value="">Citywide — all 59 Boards</option>
-              </select>
-            </div>
-            <div class="messages" id="messages">
-              <div class="bubble pipmsg">Hello! I’m Pip, your NYC rodent-watch guide. Citywide analysis is the default. Choose a Community Board above only when you want board-specific details, or ask me about citywide trends, boroughs, and priorities.</div>
-            </div>
-            <form class="chat-form" id="chatForm">
-              <input id="chatInput" placeholder="Ask Pip about the charts, boroughs, or P75/P90…" autocomplete="off">
-              <button type="submit">Send ↗</button>
-            </form>
-            <div class="suggestions">
-              <button type="button" data-q="Give me a quick overview">City overview</button>
-              <button type="button" data-q="Explain current active filters">Explain active filters</button>
-              <button type="button" data-q="What does P75 and P90 mean?">Explain P75 / P90</button>
-              <button type="button" data-q="What is the response plan?">Response planning</button>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- PAGE 7: DATA & METHODOLOGY -->
-      <section class="page" id="page-method">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Transparency & governance</div>
-            <h1>Data & Methodology</h1>
-            <p>Document sources, preparation steps, decision logic and assistant boundaries.</p>
-          </div>
-        </div>
-        <div class="grid3">
-          <article class="panel">
-            <div class="panel-head"><h2>Primary complaint data</h2><span>Source</span></div>
-            <div class="metric-line"><span>Prepared records</span><b>246,192</b></div>
-            <div class="metric-line"><span>Residential boards</span><b>59</b></div>
-            <div class="metric-line"><span>Data period</span><b>2020–2026</b></div>
-            <p class="legend-note">Historical NYC 311 complaint records after preparation; not a live feed.</p>
-          </article>
-          <article class="panel">
-            <div class="panel-head"><h2>Weather data</h2><span>Context</span></div>
-            <div class="metric-line"><span>Historical observations</span><b>2,527 days</b></div>
-            <div class="metric-line"><span>Variables</span><b>Temperature, rainfall</b></div>
-            <div class="metric-line"><span>Finding</span><b>Correlation ≠ causation</b></div>
-            <p class="legend-note">Historical weather is contextual evidence, not a forecast. Weather data by Open-Meteo.com.</p>
-          </article>
-          <article class="panel">
-            <div class="panel-head"><h2>Board baseline</h2><span>Reference</span></div>
-            <div class="metric-line"><span>Long-term summary</span><b>7-year baseline</b></div>
-            <div class="metric-line"><span>Recent summary</span><b>105 Mon–Sun calendar weeks</b></div>
-            <div class="metric-line"><span>Statistics</span><b>Mean, P75, P90</b></div>
-            <p class="legend-note">Recent window: weeks ending 1 Dec 2024–29 Nov 2026. The first Monday–Sunday bin starts 25 Nov 2024 and includes records dated 25–30 Nov 2024.</p>
-          </article>
-        </div>
-        <article class="panel" style="margin-top:14px">
-          <div class="panel-head"><h2>Cold-rule sensitivity review</h2><span>Historical simulation · 731 days</span></div>
-          <p class="legend-note">Three scenarios were compared on the same eight-Board historical simulation. A is the no-cold-rule control; B applies a fixed 10°C threshold; C applies a pooled monthly mean-minus-one-standard-deviation threshold.</p>
-          <div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Mean eligible Boards/day</th><th>Mean selected Boards/day</th><th>Days with zero selected</th><th>Days selected set differs from A</th></tr></thead><tbody>
-            <tr><td>A · No cold rule</td><td>2.159</td><td>1.616</td><td>194</td><td>0</td></tr>
-            <tr><td>B · Fixed 10°C</td><td>1.990</td><td>1.458</td><td>267</td><td>87</td></tr>
-            <tr><td>C · Monthly anomaly</td><td>1.993</td><td>1.508</td><td>221</td><td>52</td></tr>
-          </tbody></table></div>
-          <p class="legend-note">B reduces mean eligible-Board signals by 64–79% in December–February versus A. This is sensitivity analysis, not proof of improved allocation effectiveness. C uses pooled 2020–2026 weather and is not a validated real-time rule. See Cold_Rule_Sensitivity_Appendix.md.</p>
-        </article>
-        <div class="grid2" style="margin-top:14px">
-          <article class="panel">
-            <div class="panel-head"><h2>Decision Policy v1</h2><span>Deterministic rules</span></div>
-            <div class="metric-line"><span>High</span><b>7-day total ≥ board P90</b></div>
-            <div class="metric-line"><span>Medium</span><b>Board P75 ≤ 7-day total &lt; P90</b></div>
-            <div class="metric-line"><span>Watch</span><b>7-day total &lt; board P75</b></div>
-            <div class="metric-line"><span>Cold weather</span><b>Forecast maximum &lt; 10°C: lower one level</b></div>
-            <div class="metric-line"><span>Notes</span><b>RAISE / LOWER adjusts one level</b></div>
-            <div class="metric-line"><span>Capacity</span><b>Read from the operational Sheet</b></div>
-            <p class="legend-note">Tie-break order: final priority, 7-day count ÷ P90, sensitive sites, days since last inspection, then Community Board name A–Z. The 28-day count is context only.</p>
-          </article>
-          <article class="panel">
-            <div class="panel-head"><h2>AI assistant boundaries</h2><span>Governance</span></div>
-            <div class="metric-line"><span>May do</span><b>Explain & summarise</b></div>
-            <div class="metric-line"><span>Must not do</span><b>Invent data or change priority</b></div>
-            <div class="metric-line"><span>Decision authority</span><b>Deterministic policy + staff</b></div>
-          </article>
-        </div>
-      </section>
-
-      <div class="footer">RODENT WATCH · Professional Operations Intelligence<br>AI can make mistakes; a person makes the final decision. · Not for live dispatch<br>Sheet values (sensitive sites, inspection age, crews, notes) are assumptions (fictional). · Weather data by Open-Meteo.com</div>
-    </div>
-  <div id="actionBriefModal" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(20,28,18,.48);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
-      <div class="panel" style="max-width:640px;width:100%;max-height:85vh;overflow:auto;position:relative;">
-        <div class="panel-head">
-          <h2>Today&rsquo;s Action Brief</h2>
-          <button type="button" id="closeActionBriefBtn" class="pill gray" style="border:0;">&#10005; Close</button>
-        </div>
-        <div id="actionBriefBody"></div>
-        <div style="display:flex;justify-content:flex-end;margin-top:16px"><button type="button" id="actionBriefTakeActionBtn" class="leaf-reset-btn" style="background:#a66a2d">Open Today’s Response Plan →</button></div>
-      </div>
-    </div>
-  </main>
-
-  <nav class="mobile-nav" id="mobileNav">
-    <button class="active" data-page="overview"><span>⌂</span>Overview</button>
-    <button data-page="analytics"><span>▥</span>Analytics</button>
-    <button data-page="boards"><span>⌖</span>Boards</button>
-    <button data-page="response"><span>◈</span>Response</button>
-    <button data-page="pip"><span>✦</span>Pip</button>
-  </nav>
-</div>
+<section class="page" id="page-about" data-page="about">
+  <div class="page-heading"><div><h1 class="f">About &amp; Data Transparency</h1><p>Understand the sources, refresh windows and limitations behind Rodent Watch.</p></div></div>
+  <section class="card"><h2 class="f">Data sources and freshness</h2><div id="ab"></div></section>
+  <section class="card"><h2 class="f">How to read this dashboard</h2><div class="policy-grid"><div><b>Live operational data</b><p>NYC 311 complaint records, current 7-day and 28-day windows, board baselines and Open-Meteo weather.</p></div><div><b>Historical analysis</b><p>The local historical cube is a grouped snapshot covering 2020 through 1 December 2026. It is not a live feed.</p></div><div><b>Planning assumptions</b><p>Operational sheet values such as sensitive sites, inspection days and crew needs are illustrative inputs, not verified field observations.</p></div><div><b>Decision responsibility</b><p>Recommendations support human review. They do not automatically dispatch crews or establish verified infestation levels.</p></div></div></section>
+  <p class="foot">AI can make mistakes; a person makes the final decision. Weather data by <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Complaint data: NYC Open Data 311.</p>
+</section>
+</main></div>
 
 <script>
-/* ============================================================================
-1. ILLUSTRATED NYC STREET BACKDROP + PIP MASCOT
-   ============================================================================ */
-(function(){
-  window.pipIsTouring = false;
-  window.pipPointDir = 1;
-  window.pipHappyPulse = 0;
-
-  const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let pointerX = 0.5, pointerY = 0.5;
-  window.addEventListener("pointermove", e => {
-    pointerX = e.clientX / Math.max(1, window.innerWidth);
-    pointerY = e.clientY / Math.max(1, window.innerHeight);
-  }, {passive: true});
-
-  const bgHost = document.getElementById("bg");
-  const bgCanvas = document.createElement("canvas");
-  bgHost.appendChild(bgCanvas);
-  const bctx = bgCanvas.getContext("2d");
-
-  let bw = 0, bh = 0, dpr = 1;
-  function resizeBg(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    bw = window.innerWidth;
-    bh = window.innerHeight;
-    bgCanvas.width = Math.round(bw * dpr);
-    bgCanvas.height = Math.round(bh * dpr);
-    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resizeBg();
-
-  const clouds = [
-    {x: 0.24, y: 0.13, s: 1.15, sp: 0.004},
-    {x: 0.58, y: 0.09, s: 0.9, sp: 0.003},
-    {x: 0.84, y: 0.17, s: 1.25, sp: 0.0035}
-  ];
-
-  const streetMice = [
-    {x: 0.34, y: 0.915, dir: 1, speed: 0.036, scale: 0.34, fur: "#b79779", ph: 0.3, pause: 0},
-    {x: 0.54, y: 0.905, dir: 1, speed: 0.044, scale: 0.30, fur: "#9e8470", ph: 1.9, pause: 0},
-    {x: 0.68, y: 0.922, dir: -1, speed: 0.032, scale: 0.32, fur: "#c4a384", ph: 3.1, pause: 0},
-    {x: 0.83, y: 0.935, dir: -1, speed: 0.048, scale: 0.36, fur: "#cfa987", ph: 4.5, pause: 0}
-  ];
-
-  function roundRectPath(ctx, x, y, w, h, r){
+(function(){const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let pointerX=.5,pointerY=.5;window.addEventListener("pointermove",e=>{pointerX=e.clientX/Math.max(1,innerWidth);pointerY=e.clientY/Math.max(1,innerHeight)},{passive:true});const bgHost=document.getElementById("bg"),bgCanvas=document.createElement("canvas");bgHost.appendChild(bgCanvas);const bctx=bgCanvas.getContext("2d");let bw=0,bh=0,dpr=1;function resizeBg(){dpr=Math.min(devicePixelRatio||1,2);bw=innerWidth;bh=innerHeight;bgCanvas.width=Math.round(bw*dpr);bgCanvas.height=Math.round(bh*dpr);bctx.setTransform(dpr,0,0,dpr,0,0)}resizeBg();const clouds=[{x:.24,y:.13,s:1.15,sp:.004},{x:.58,y:.09,s:.9,sp:.003},{x:.84,y:.17,s:1.25,sp:.0035}];const streetMice=[{x:.34,y:.915,dir:1,speed:.036,scale:.34,fur:"#b79779",ph:.3,pause:0},{x:.54,y:.905,dir:1,speed:.044,scale:.30,fur:"#9e8470",ph:1.9,pause:0},{x:.68,y:.922,dir:-1,speed:.032,scale:.32,fur:"#c4a384",ph:3.1,pause:0},{x:.83,y:.935,dir:-1,speed:.048,scale:.36,fur:"#cfa987",ph:4.5,pause:0}];  function roundRectPath(ctx, x, y, w, h, r){
     const rr = Math.min(r, w/2, h/2);
     ctx.beginPath();
     ctx.moveTo(x + rr, y);
@@ -1273,821 +444,115 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
     });
   }
 
-  /* Pip mascot renderer */
-  function createIllustratedPip(containerId, baseScale){
-    const host = document.getElementById(containerId);
-    if(!host) return null;
-    const canvas = document.createElement("canvas");
-    host.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
+let last=performance.now(),t=0;function frame(now){if(document.hidden){last=now;requestAnimationFrame(frame);return}const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;renderStreetBackdrop(t,dt);requestAnimationFrame(frame)}window.addEventListener("resize",resizeBg);requestAnimationFrame(frame)})();
+const C={sheet:"https://docs.google.com/spreadsheets/d/1jcUzpt6EVUOgTTC_STo5TMH3hkPNvu2sPUFreYFb4M4/gviz/tq?tqx=out:csv&gid=76265041", /* replace with your Publish-to-web CSV link if this one is blocked */
+api:"https://data.cityofnewyork.us/resource/erm2-nwe9.json",
+wx:"https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.006&daily=temperature_2m_max&forecast_days=1&timezone=America%2FNew_York",
+worker:""};
+const $=i=>document.getElementById(i),MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],COL=["#5f8f55","#e3a94b","#7ab0c4","#c9695c","#b9a0d6"],LV=["Watch","Medium","High"];
+const S={f:{d:null,b:null,m:null,w:null,y:null},sel:null,dec:null,cnt:null,base:null,tot:null,meta:{},errs:[]};
+const txt=async u=>{let e;for(let i=0;i<2;i++){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{cache:"no-store",signal:c.signal});if(!r.ok)throw Error(u.split("?")[0].split("/").pop()+" HTTP "+r.status);return await r.text()}catch(x){e=x.name==="AbortError"?Error("Request timed out after 15s: "+u.split("?")[0].split("/").pop()):x;if(i===0)await new Promise(r=>setTimeout(r,500))}finally{clearTimeout(timer)}}throw e};
+function csv(t){const R=[];let r=[],c="",q=0;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==","){r.push(c);c=""}else if(h=="\n"){r.push(c);R.push(r);r=[];c=""}else if(h!="\r")c+=h}if(c||r.length){r.push(c);R.push(r)}const k=R.shift().map(s=>s.trim());return R.filter(x=>x.length>1).map(x=>Object.fromEntries(k.map((n,i)=>[n,(x[i]||"").trim()])))}
+const fmt=n=>Math.round(n).toLocaleString(),pct=(a,b)=>b?Math.round((a/b-1)*100):0,bor=b=>b.split(" ").slice(0,-1).join(" ");
+const day=(s,o)=>{const d=new Date(s.slice(0,10)+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+o);return d.toISOString().slice(0,10)};
+const sum=(a,i,j)=>a.slice(i,j).reduce((x,y)=>x+y,0);
+const spark=(el,v)=>{const m=Math.max(...v,1);el.innerHTML=`<polyline fill="none" stroke="#5f8f55" stroke-width="2" points="${v.map((x,i)=>(i/(v.length-1)*100).toFixed(1)+","+(28-x/m*26).toFixed(1)).join(" ")}"/>`};
+const c7=k=>S.cnt&&S.cnt[k]?sum(S.cnt[k],49,56):0;
+/* ---------- live data + policy ---------- */
+async function live(){
+ $("pill").className="pill";$("pill").textContent="Loading live data…";const errs=[];
+ const J=async u=>JSON.parse(await txt(u));
+ const [sh,bs,wx,mx]=await Promise.allSettled([txt(C.sheet),txt("data/board_summary_105w.csv"),J(C.wx),J(C.api+"?"+new URLSearchParams({"$select":"max(created_date) as m","$where":"complaint_type='Rodent'"}))]);
+ S.sheet=sh.status=="fulfilled"?csv(sh.value):(errs.push("Google Sheet"),null);
+ S.base=null;if(bs.status=="fulfilled"){S.base={};csv(bs.value).forEach(r=>S.base[r.board_clean]={p75:+r.p75,p90:+r.p90})}else errs.push("baseline file");
+ S.T=wx.status=="fulfilled"?wx.value.daily.temperature_2m_max[0]:(errs.push("Open-Meteo"),null);S.wxDate=wx.status=="fulfilled"?wx.value.daily.time[0]:"";
+ S.cnt=null;S.tot=null;
+ if(mx.status=="fulfilled"){try{
+  const last=mx.value[0].m,ld=last.slice(0,10),end=+last.slice(11,13)<23?day(ld,-1):ld,st=day(end,-55);
+  const rows=await J(C.api+"?"+new URLSearchParams({"$select":"date_trunc_ymd(created_date) as d,community_board,count(*) as n","$where":`complaint_type='Rodent' AND created_date>='${st}T00:00:00' AND created_date<'${day(end,1)}T00:00:00'`,"$group":"d,community_board","$limit":"50000"}));
+  const cnt={},tot=Array(56).fill(0);
+  rows.forEach(r=>{const i=Math.round((Date.parse(r.d.slice(0,10))-Date.parse(st))/864e5),n=+r.n;tot[i]+=n;const m=(r.community_board||"").match(/^(\d\d) (.+)$/);if(!m)return;const k=m[2]+" "+m[1];(cnt[k]=cnt[k]||Array(56).fill(0))[i]+=n});
+  S.cnt=cnt;S.tot=tot;S.meta={last,end,st};
+ }catch(e){errs.push("NYC 311 ("+e.message+")")}}else errs.push("NYC 311 ("+mx.reason.message+")");
+ S.errs=errs;try{decide()}catch(e){S.dec=null;S.errs.push("Decision calculation ("+e.message+")")}try{draw()}catch(e){S.errs.push("Dashboard rendering ("+e.message+")");drawDecision()}
+}
+function decide(){S.dec=null;
+ if(!S.sheet||!S.base||!S.cnt||S.T==null)return;
+ if(!(S.sheet.length>=6&&S.sheet.every(r=>S.base[r.board_id]))){S.errs.push("Sheet board names do not match the baseline file");return}
+ const cr=S.sheet.map(r=>r.rehearsal_crews).find(x=>x!==""&&!isNaN(+x));const crews=cr!==undefined?+cr:+S.sheet[0].crews_available;
+ const rows=S.sheet.map(r=>{const b=S.base[r.board_id],c=c7(r.board_id),base=c>=b.p90?2:c>=b.p75?1:0,rw=r.rehearsal_weather!==""&&!isNaN(+r.rehearsal_weather),T=rw?+r.rehearsal_weather:S.T;
+  let lv=base;const cold=T<10;if(cold)lv=Math.max(0,lv-1);const ra=/\bRAISE\b/i.test(r.notes),lo=/\bLOWER\b/i.test(r.notes),man=ra&&lo;if(!man){if(ra)lv=Math.min(2,lv+1);if(lo)lv=Math.max(0,lv-1)}
+  const why=`${c} in 7d vs P75 ${b.p75} / P90 ${b.p90} → ${LV[base]}${cold?`; ${T}°C${rw?" (rehearsal)":""} is under 10 → −1`:""}${man?"; RAISE and LOWER conflict → manual review":ra?"; note RAISE → +1":lo?"; note LOWER → −1":""}`;
+  return {id:r.board_id,c,p75:b.p75,p90:b.p90,base,lv,man,need:+r.crews_needed||1,sites:+r.sensitive_sites||0,days:+r.last_inspection_days||0,ratio:c/b.p90,note:r.notes,why,crew:false}});
+ rows.sort((a,b)=>b.lv-a.lv||b.ratio-a.ratio||b.sites-a.sites||b.days-a.days||(a.id<b.id?-1:1));
+ let rem=crews;rows.forEach(r=>{if(r.lv>=1&&!r.man&&r.need<=rem){r.crew=true;rem-=r.need}});
+ S.dec={rows,crews,used:crews-rem};
+}
+/* ---------- charts from real counts ---------- */
+function agg(skip){const f=S.f,o={d:Array(S.cube.desc.length).fill(0),m:Array(12).fill(0),w:Array(7).fill(0)};
+ for(const [y,m,w,d,b,n] of S.cube.rows){if(f.b&&S.cube.boro[b]!==f.b)continue;if(f.y!=null&&y!==f.y)continue;if(skip!=="d"&&f.d!=null&&d!==f.d)continue;if(skip!=="m"&&f.m!=null&&m-1!==f.m)continue;if(skip!=="w"&&f.w!=null&&w!==f.w)continue;
+  o.d[d]+=n;if(!(y===2026&&m===12))o.m[m-1]+=n;o.w[w]+=n}return o}
+function bars(el,v,lab,sel,k){const mx=Math.max(...v,1);el.innerHTML=v.map((x,i)=>`<button class="bar${sel===i?" on":sel!=null?" dim":""}" data-k="${k}" data-i="${i}" title="${lab[i]}: ${x<1000?x.toFixed(1):fmt(x)}"><i style="height:${x/mx*100}%"></i>${lab[i]}</button>`).join("")}
+function drawCharts(){if(!S.cube)return;const f=S.f,D=S.cube.desc,a=agg("d");
+ const T=a.d.reduce((x,y)=>x+y,0)||1;let off=0;const ord=a.d.map((v,i)=>i).sort((x,y)=>a.d[y]-a.d[x]);
+ $("dn").innerHTML='<g transform="rotate(-90 50 50)" fill="none" stroke-width="16">'+ord.map(i=>{const l=a.d[i]/T*251.3,s='<circle data-k="d" data-i="'+i+'" cx="50" cy="50" r="40" stroke="'+COL[i]+'" stroke-dasharray="'+l+' '+(251.3-l)+'" stroke-dashoffset="'+(-off)+'" opacity="'+(f.d==null||f.d===i?1:.25)+'"><title>'+D[i]+': '+fmt(a.d[i])+'</title></circle>';off+=l;return s}).join("")+'</g><text x="50" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#2f4a35">'+fmt(T)+'</text><text x="50" y="60" text-anchor="middle" font-size="6" fill="#6d7a68">complaints</text>';
+ $("lg").innerHTML=ord.map(i=>'<div><i style="background:'+COL[i]+'"></i>'+D[i].replace(" Rodents","")+' '+(a.d[i]/T*100).toFixed(1)+'%</div>').join("");
+ bars($("mb"),agg("m").m.map((v,i)=>v/(i===11?6:7)),MON,f.m,"m");bars($("wb"),agg("w").w.map((v,i)=>v/S.cube.dowdays[i]),DOW,f.w,"w");
+ const years=[...new Set(S.cube.rows.map(r=>r[0]))].sort((a,b)=>a-b);
+ const yv=years.map(y=>S.cube.rows.reduce((s,r)=>s+(r[0]===y&&(!f.b||S.cube.boro[r[4]]===f.b)&&(f.d==null||r[3]===f.d)&&(f.m==null||r[1]-1===f.m)&&(f.w==null||r[2]===f.w)?r[5]:0),0));
+ bars($("yb"),yv,years.map(String),f.y==null?null:years.indexOf(f.y),"y");
+ const boroughs=S.cube.boro,bv=boroughs.map(b=>S.cube.rows.reduce((s,r)=>s+(b===boroughs[r[4]]&&(f.d==null||r[3]===f.d)&&(f.m==null||r[1]-1===f.m)&&(f.w==null||r[2]===f.w)&&(f.y==null||r[0]===f.y)?r[5]:0),0)),bm=Math.max(...bv,1);
+ $("bb").innerHTML=boroughs.map((b,i)=>'<button class="borough-row" data-borough="'+b+'"><b>'+b+'</b><span class="borough-track"><i style="width:'+(bv[i]/bm*100)+'%"></i></span><span>'+fmt(bv[i])+'</span></button>').join("");
+ const t=[f.b,f.d!=null&&D[f.d],f.m!=null&&MON[f.m],f.w!=null&&DOW[f.w],f.y!=null&&f.y].filter(Boolean);$("flt").textContent=t.length?t.join(" · "):"All records";
+ $("bsel").value=f.b||""}
+const lvc=r=>r>=1.25?"#2f6a3a":r>=1?"#4f8a48":r>=.75?"#79ad69":r>=.5?"#a6cc92":"#d3e5c5";
+function drawMap(){if(!S.map)return;const ready=S.base&&S.cnt;
+ document.querySelectorAll("#map path").forEach(p=>{const b=p.dataset.b,col=ready&&S.base[b]?lvc(c7(b)/S.base[b].p90):"#cfdcc3",on=!S.f.b||bor(b)===S.f.b;p.style.fill=p.style.stroke=col;p.style.opacity=on?(S.sel&&S.sel!==b?.55:1):.18;if(S.sel===b)p.style.stroke="#2f4a35"});
+ if(!ready){$("t3").textContent="Waiting for live NYC 311 data…";$("board-rows").innerHTML='<tr><td colspan="7">Waiting for live NYC 311 data…</td></tr>';return}
+ const q=($("board-search").value||"").toUpperCase();
+ const all=Object.keys(S.base).map(b=>({b,c:c7(b),r:c7(b)/S.base[b].p90,base:S.base[b]})).filter(x=>(!S.f.b||bor(x.b)===S.f.b)&&x.b.includes(q)).sort((a,b)=>b.r-a.r);
+ $("t3").innerHTML=all.slice(0,3).map((x,i)=>'<div class="pr"><span class="n">'+(i+1)+'</span><b>'+x.b+'</b><span style="margin-left:auto">'+x.c+' <small style="color:var(--mut)">/ P90 '+x.base.p90+'</small></span></div>').join("")||"No boards match this filter.";
+ $("board-rows").innerHTML=all.map(x=>'<tr data-board="'+x.b+'"><td><b>'+x.b+'</b></td><td>'+bor(x.b)+'</td><td>'+x.c+'</td><td>'+x.base.p75+'</td><td>'+x.base.p90+'</td><td>'+(x.r*100).toFixed(0)+'%</td><td>'+(x.r>=1?"Above P90":x.r>=.75?"Near P90":"Below P90")+'</td></tr>').join("")||'<tr><td colspan="7">No matching boards.</td></tr>';
+ document.querySelectorAll("#board-rows tr[data-board]").forEach(tr=>{tr.style.cursor="pointer";tr.onclick=()=>{S.sel=tr.dataset.board;S.f.b=bor(S.sel);$("bsel").value=S.f.b;draw();showPage("analytics")}});
+}
+function drawDecision(){const e=S.errs||[],D=S.dec,now=new Date().toLocaleString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+ $("pill").className="pill"+(e.length?" bad":"");$("pill").textContent=e.length?"Source problem":"● LIVE";$("upd").textContent="Updated "+now+" ET"+(S.meta.last?" · 311 through "+S.meta.last.slice(0,16).replace("T"," "):"");
+ $("wx").textContent=S.T!=null?"☁ "+S.T+"°C · New York":"Weather unavailable";
+ if(S.tot){const t=S.tot,a=sum(t,49,56),b=sum(t,42,49),c=sum(t,28,56),d=sum(t,0,28);$("k1").textContent=fmt(a);$("k2").textContent=fmt(c);
+  $("d1").innerHTML='<span class="'+(a>b?"up":"dn")+'">'+(a>b?"↑":"↓")+' '+Math.abs(pct(a,b))+'% vs previous 7d</span>';$("d2").innerHTML='<span class="'+(c>d?"up":"dn")+'">'+(c>d?"↑":"↓")+' '+Math.abs(pct(c,d))+'% vs previous 28d</span>';spark($("sp1"),t.slice(28));spark($("sp2"),t.map((x,i)=>sum(t,Math.max(0,i-6),i+1)).slice(7))}
+ else{["k1","k2"].forEach(i=>$(i).textContent="—");["d1","d2"].forEach(i=>$(i).textContent="NYC 311 unavailable")}
+ const al=$("al");
+ if(e.length){al.className="al";al.innerHTML="<b>Live data problem: no crew allocation shown</b>"+e.join("; ")+". Press Refresh in a few minutes."}
+ else if(D){const top=D.rows.filter(r=>r.crew);if(top.length){const r=top[0];al.className="al";al.innerHTML="<b>"+LV[r.lv]+" priority: "+r.id+"</b>"+r.c+" complaints in 7 days vs P90 "+r.p90+". "+D.used+" of "+D.crews+" shared crews proposed."}
+  else{al.className="al ok";al.innerHTML="<b>No crew proposed today</b>No monitored board reaches Medium after the "+S.T+"°C weather rule and notes. A person decides."}}
+ if(D){$("k3").textContent=D.used+" / "+D.crews;$("d3").textContent="proposed, not dispatched";$("pg").style.width=$("pg2").style.width=(D.crews?D.used/D.crews*100:0)+"%";$("cs").textContent=D.used+" of "+D.crews+" crews proposed";
+  $("m7").textContent=fmt(D.rows.reduce((s,r)=>s+r.c,0));$("rp-monitored").textContent=D.rows.length;$("rp-review").textContent=D.rows.filter(r=>r.lv>=1||r.man).length;$("rp-status").textContent="Live proposal · human review required";
+  $("rp-rows").innerHTML=D.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+r.id+'</b></td><td>'+r.c+'</td><td>'+r.p75+' / '+r.p90+'</td><td><span class="lv '+LV[r.lv]+'">'+LV[r.lv]+'</span></td><td>'+(r.crew?"Propose "+r.need:"—")+'</td><td>'+r.why+'</td></tr>').join("");
+  spark($("sp3"),Array.from({length:28},(_,i)=>D.rows.reduce((s,r)=>s+(S.cnt[r.id]?S.cnt[r.id][28+i]:0),0)));
+  $("ov-priorities").innerHTML=D.rows.slice(0,3).map((r,i)=>'<div class="row"><span><b>'+(i+1)+'. '+r.id+'</b><br><small class="muted">'+r.c+' complaints in 7 days · P90 '+r.p90+'</small></span><span class="lv '+LV[r.lv]+'">'+LV[r.lv]+'</span></div>').join("");
+ }else{$("k3").textContent="—";$("d3").textContent="";$("cs").textContent="—";$("m7").textContent="—";$("rp-monitored").textContent="—";$("rp-review").textContent="—";$("rp-status").textContent="Unavailable";$("rp-rows").innerHTML='<tr><td colspan="7">No live decision available.</td></tr>';$("ov-priorities").textContent="Live planning data unavailable."}
+ $("ov-data-status").innerHTML=[["NYC 311",S.tot?"Live":"Unavailable"],["Weather",S.T!=null?S.T+"°C":"Unavailable"],["Historical cube",S.cube?"Loaded":"Unavailable"],["Board baseline",S.base?Object.keys(S.base).length+" boards":"Unavailable"]].map(x=>'<span>'+x[0]+'<b>'+x[1]+'</b></span>').join("");
+ $("ab").innerHTML=[["NYC 311 rodent complaints",S.tot?"Live · NYC Open Data (erm2-nwe9)":"Unavailable"],["Window",S.meta.end?("7 complete days to "+S.meta.end+" (latest record "+S.meta.last.slice(0,16).replace("T"," ")+")"):"—"],["Weather",S.T!=null?("Open-Meteo forecast max "+S.wxDate+": "+S.T+"°C"):"Unavailable"],["Thresholds","P75/P90 of weekly counts, 105 weeks (1 Dec 2024 to 29 Nov 2026)"],["Historical cube","246,191 grouped records · 2020–1 Dec 2026"],["Cube source count","246,192 (one-record difference from grouped total; unresolved)"],["Board map","59 NYC Community Boards · NYC Planning simplified boundaries"],["Operational Sheet","Illustrative planning inputs for 8 monitored boards"]].map(x=>'<div class="row"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join("");
+}
+function draw(){drawCharts();drawMap();drawDecision()}
+/* ---------- tab navigation and interactions ---------- */
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===name));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.tab===name));if(name==="board")drawMap();window.scrollTo({top:0,behavior:"instant"})}
+document.querySelectorAll("#nav a[data-tab]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showPage(a.dataset.tab)}));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-borough]");if(b){S.f.b=S.f.b===b.dataset.borough?null:b.dataset.borough;S.sel=null;$("bsel").value=S.f.b||"";draw()}});
+$("board-search").addEventListener("input",drawMap);
 
-    function resize(){
-      const d = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, host.clientWidth);
-      const h = Math.max(1, host.clientHeight);
-      canvas.width = Math.round(w * d);
-      canvas.height = Math.round(h * d);
-      ctx.setTransform(d, 0, 0, d, 0, 0);
-    }
-    resize();
-
-    function draw(t, isGuide){
-      const w = Math.max(1, host.clientWidth);
-      const h = Math.max(1, host.clientHeight);
-      ctx.clearRect(0, 0, w, h);
-
-      const walking = isGuide && window.pipIsTouring === true;
-      const cycle = t * (walking ? 11.5 : 3.2);
-      const bounce = walking ? Math.abs(Math.sin(cycle)) * 8 : Math.sin(cycle) * 2.5;
-      const tilt = walking ? Math.sin(cycle) * 0.055 : Math.sin(t * 1.4) * 0.02;
-
-      const blinkCycle = (t % 3.6);
-      const isBlinking = blinkCycle > 3.44;
-      const lookX = Math.max(-3.2, Math.min(3.2, (pointerX - 0.35) * 7));
-      const lookY = Math.max(-2.5, Math.min(2.5, (pointerY - 0.5) * 5));
-
-      ctx.save();
-      ctx.translate(w * 0.5, h * 0.58 - bounce);
-      const sc = (Math.min(w / 245, h / 295)) * (baseScale || 1.0);
-      ctx.scale(sc, sc);
-
-      ctx.fillStyle = "rgba(26, 38, 30, 0.26)";
-      ctx.beginPath();
-      ctx.ellipse(0, 114 + bounce * 0.7, 52 - bounce * 0.4, 11, 0, 0, Math.PI*2);
-      ctx.fill();
-
-      const faceDir = (isGuide && window.pipPointDir < 0) ? -1 : 1;
-      ctx.scale(faceDir, 1);
-      ctx.rotate(tilt);
-
-      // Tail
-      ctx.save();
-      const tailWag = Math.sin(cycle * 0.75) * 9;
-      ctx.strokeStyle = "#e8949e";
-      ctx.lineWidth = 7.5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(-26, 68);
-      ctx.bezierCurveTo(-68, 76, -86, 36 + tailWag, -66, 12 + tailWag);
-      ctx.stroke();
-      ctx.restore();
-
-      // Backpack
-      ctx.fillStyle = "#7a5238";
-      roundRectPath(ctx, -46, 8, 30, 48, 12);
-      ctx.fill();
-      ctx.fillStyle = "#966747";
-      roundRectPath(ctx, -44, 10, 24, 22, 9);
-      ctx.fill();
-
-      // Feet
-      const leftStepY = walking ? Math.max(0, Math.sin(cycle)) * 12 : 0;
-      const rightStepY = walking ? Math.max(0, -Math.sin(cycle)) * 12 : 0;
-      const leftStepX = walking ? Math.cos(cycle) * 8 : 0;
-      const rightStepX = walking ? -Math.cos(cycle) * 8 : 0;
-
-      ctx.fillStyle = "#e69a9e";
-      ctx.beginPath();
-      ctx.ellipse(-16 + leftStepX, 102 - leftStepY, 17, 9.5, -0.08, 0, Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle = "#f2abb0";
-      ctx.beginPath();
-      ctx.ellipse(18 + rightStepX, 104 - rightStepY, 18, 10, 0.08, 0, Math.PI*2);
-      ctx.fill();
-
-      // Torso & Belly
-      const furGrad = ctx.createRadialGradient(6, 24, 8, 0, 38, 56);
-      furGrad.addColorStop(0, "#f5dfc6");
-      furGrad.addColorStop(0.55, "#cfa47e");
-      furGrad.addColorStop(1, "#966d4e");
-      ctx.fillStyle = furGrad;
-      ctx.beginPath();
-      ctx.ellipse(0, 46, 38, 46, 0, 0, Math.PI*2);
-      ctx.fill();
-
-      ctx.fillStyle = "#fff3e2";
-      ctx.beginPath();
-      ctx.ellipse(6, 50, 24, 34, 0.06, 0, Math.PI*2);
-      ctx.fill();
-
-      // Ranger Vest
-      ctx.fillStyle = "#4d7856";
-      ctx.beginPath();
-      ctx.moveTo(-26, 12);
-      ctx.quadraticCurveTo(-38, 46, -28, 76);
-      ctx.lineTo(-4, 76);
-      ctx.lineTo(-4, 16);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(26, 12);
-      ctx.quadraticCurveTo(38, 46, 28, 76);
-      ctx.lineTo(12, 76);
-      ctx.lineTo(12, 16);
-      ctx.closePath();
-      ctx.fill();
-
-      // Left Arm
-      ctx.save();
-      ctx.translate(-30, 22);
-      const leftArmRot = walking ? Math.sin(cycle + Math.PI) * 0.45 : Math.sin(t * 2.2) * 0.12;
-      ctx.rotate(leftArmRot);
-      ctx.fillStyle = "#cfa47e";
-      roundRectPath(ctx, -9, 0, 16, 34, 8);
-      ctx.fill();
-      ctx.fillStyle = "#f7dec4";
-      ctx.beginPath();
-      ctx.arc(-1, 35, 8.5, 0, Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-
-      // Ears
-      ctx.save();
-      ctx.translate(-42, -56);
-      ctx.rotate(-0.22);
-      ctx.fillStyle = "#b98d69";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 31, 35, 0, 0, Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle = "#f3a2b0";
-      ctx.beginPath();
-      ctx.ellipse(2, 2, 22, 25, 0, 0, Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(46, -54);
-      ctx.rotate(0.24);
-      ctx.fillStyle = "#cfa47e";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 33, 37, 0, 0, Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle = "#f7b0bc";
-      ctx.beginPath();
-      ctx.ellipse(-2, 2, 23, 27, 0, 0, Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-
-      // Head
-      const headGrad = ctx.createRadialGradient(8, -32, 10, 0, -24, 54);
-      headGrad.addColorStop(0, "#fae7d2");
-      headGrad.addColorStop(0.65, "#d6ab84");
-      headGrad.addColorStop(1, "#a67b58");
-      ctx.fillStyle = headGrad;
-      ctx.beginPath();
-      ctx.ellipse(2, -26, 46, 41, 0.04, 0, Math.PI*2);
-      ctx.fill();
-
-      ctx.fillStyle = "#fff4e4";
-      ctx.beginPath();
-      ctx.ellipse(10, -13, 31, 21, 0.05, 0, Math.PI*2);
-      ctx.fill();
-
-      // Smile & Teeth
-      ctx.fillStyle = "#7c2938";
-      ctx.beginPath();
-      ctx.arc(12, -8, 15, 0.08 * Math.PI, 0.92 * Math.PI);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#f2798d";
-      ctx.beginPath();
-      ctx.ellipse(12, 2, 8.5, 4.5, 0, 0, Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      roundRectPath(ctx, 8, -7.5, 4.2, 5.2, 1.2);
-      ctx.fill();
-      roundRectPath(ctx, 12.6, -7.5, 4.2, 5.2, 1.2);
-      ctx.fill();
-
-      // Nose
-      ctx.fillStyle = "#e67c8e";
-      ctx.beginPath();
-      ctx.ellipse(14, -18, 6.8, 4.8, 0, 0, Math.PI*2);
-      ctx.fill();
-
-      // Eyes
-      [{x: -6, y: -31, rx: 11.5, ry: 13.5},{x: 24, y: -30, rx: 10.8, ry: 13.0}].forEach(eye => {
-        if(isBlinking){
-          ctx.strokeStyle = "#4d3627";
-          ctx.lineWidth = 2.8;
-          ctx.beginPath();
-          ctx.arc(eye.x, eye.y + 2, eye.rx * 0.85, 0.1 * Math.PI, 0.9 * Math.PI);
-          ctx.stroke();
-        }else{
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.ellipse(eye.x, eye.y, eye.rx, eye.ry, 0, 0, Math.PI*2);
-          ctx.fill();
-
-          const ix = eye.x + lookX * 0.7;
-          const iy = eye.y + lookY * 0.7;
-          ctx.fillStyle = "#8a4d1c";
-          ctx.beginPath();
-          ctx.ellipse(ix, iy, 7.2, 8.8, 0, 0, Math.PI*2);
-          ctx.fill();
-
-          ctx.fillStyle = "#141318";
-          ctx.beginPath();
-          ctx.ellipse(ix, iy, 4.2, 5.2, 0, 0, Math.PI*2);
-          ctx.fill();
-
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(ix - 2.6, iy - 3.4, 2.7, 0, Math.PI*2);
-          ctx.arc(ix + 2.5, iy + 2.4, 1.3, 0, Math.PI*2);
-          ctx.fill();
-        }
-      });
-
-      // Cap
-      ctx.save();
-      ctx.translate(2, -58);
-      ctx.rotate(-0.06);
-      ctx.fillStyle = "#5b6e4a";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 29, 16, 0, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#39472e";
-      ctx.beginPath();
-      ctx.ellipse(12, 1, 25, 6.5, 0.08, -0.2, Math.PI * 1.15);
-      ctx.fill();
-      ctx.restore();
-
-      // Right Arm pointing/waving
-      ctx.save();
-      ctx.translate(30, 20);
-      const armAngle = walking
-        ? -1.85 + Math.sin(t * 7.5) * 0.14
-        : -0.95 + Math.sin(t * 4.2) * 0.28;
-      ctx.rotate(armAngle);
-      ctx.fillStyle = "#cfa47e";
-      roundRectPath(ctx, -7, -4, 15, 34, 7.5);
-      ctx.fill();
-      ctx.fillStyle = "#fae4cc";
-      ctx.beginPath();
-      ctx.arc(0.5, 33, 9.5, 0, Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.restore();
-    }
-
-    return {resize, draw};
-  }
-
-  const guidePip = createIllustratedPip("pipAvatar", 0.96);
-  const portraitPip = createIllustratedPip("pipPortrait", 0.96);
-
-  let last = performance.now(), t = 0, running = true;
-  function frame(now){
-    if(!running) return;
-    if(document.hidden){ last = now; requestAnimationFrame(frame); return; }
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    t += dt;
-    if(window.pipHappyPulse > 0) window.pipHappyPulse = Math.max(0, window.pipHappyPulse - dt);
-
-    renderStreetBackdrop(t, dt);
-    if(guidePip) guidePip.draw(t, true);
-    if(portraitPip) portraitPip.draw(t, false);
-
-    requestAnimationFrame(frame);
-  }
-
-  function handleResize(){
-    resizeBg();
-    if(guidePip) guidePip.resize();
-    if(portraitPip) portraitPip.resize();
-  }
-
-  window.addEventListener("resize", handleResize);
-  setTimeout(handleResize, 120);
-  requestAnimationFrame(frame);
+document.addEventListener("click",e=>{const t=e.target.closest("[data-k]");if(!t)return;const k=t.dataset.k,v=+t.dataset.i;if(k==="y"){const years=[...new Set(S.cube.rows.map(r=>r[0]))].sort((a,b)=>a-b);S.f.y=S.f.y===years[v]?null:years[v]}else S.f[k]=S.f[k]===v?null:v;draw()});
+$("map").addEventListener("click",e=>{const p=e.target.closest("path");if(!p)return;const b=p.dataset.b;if(S.sel===b){S.sel=null;S.f.b=null}else{S.sel=b;S.f.b=bor(b)}$("bsel").value=S.f.b||"";draw()});
+$("bsel").onchange=e=>{S.f.b=e.target.value||null;S.sel=null;draw()};
+$("reset").onclick=()=>{S.f={d:null,b:null,m:null,w:null,y:null};S.sel=null;$("board-search").value="";draw()};
+$("refresh").onclick=live;
+$("take").onclick=()=>showPage("response");
+$("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})};
+/* ---------- boot ---------- */
+(async()=>{
+ fetch("board_map.json").then(r=>r.json()).then(m=>{S.map=m;$("map").setAttribute("viewBox",`0 0 ${m.w} ${m.h}`);$("map").innerHTML=Object.entries(m.paths).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${b}</title></path>`).join("");drawMap()}).catch(()=>{$("map").outerHTML='<p style="color:var(--mut)">Map file board_map.json not found.</p>'});
+ try{S.cube=JSON.parse(await txt("dash_cube.json"));drawCharts();$("ov-stats").innerHTML="<div><b>"+fmt(S.cube.total||S.cube.rows.reduce((a,r)=>a+r[5],0))+"</b><span>grouped complaints</span></div><div><b>"+S.cube.desc.length+"</b><span>complaint descriptors</span></div><div><b>"+Object.keys(S.map?.paths||{}).length+"</b><span>Community Boards</span></div>"}catch(e){$("flt").textContent="Historical chart data unavailable";$("ov-stats").innerHTML="<div><b>Unavailable</b><span>historical cube</span></div>"}
+ live().catch(e=>{S.errs=[(e&&e.message)||"Live data could not be loaded"];drawDecision()});showPage("overview");
 })();
-
-/* ============================================================================
-2. POWER BI-STYLE INTERACTIVE DATA ENGINE & CROSS-FILTERING STATE
-   ============================================================================ */
-const RAW_DATA = {
-  totalRecords: 246192,
-  residentialBoards: 59,
-  months: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
-  monthValues: [15995, 14762, 18825, 20185, 24527, 25555, 26628, 26612, 23462, 21231, 16210, 12200],
-  types: ["Rat sighting","Condition attracting rodents","Signs of rodents","Mouse sighting","Rodent bite"],
-  typeValues: [155577, 46094, 26984, 17481, 56],
-  weekdays: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
-  weekdayAvg: [114.2, 113.0, 109.2, 105.8, 96.6, 69.6, 73.5],
-  boroughs: ["BROOKLYN","MANHATTAN","BRONX","QUEENS","STATEN ISLAND"],
-  boroughShares: {
-    "MANHATTAN": 0.262,
-    "BROOKLYN": 0.368,
-    "QUEENS": 0.173,
-    "BRONX": 0.162,
-    "STATEN ISLAND": 0.035
-  },
-  baselineWindow: "105 Monday–Sunday weeks ending 01 Dec 2024–29 Nov 2026; first week starts 25 Nov 2024",
-  // Historical baseline rows are loaded from the validated CSV by rodent-watch-enhancements.js.
-  // Operational assumptions and crew capacity must come only from the published Sheet.
-  boards: []
-};
-
-const filterState = {month: null, type: null, borough: null, weekday: null, board: null};
-// A Board selection temporarily narrows the Borough. Remember the user's prior
-// Borough filter so deselecting the Board restores it instead of leaving a stale filter.
-let boardFilterPreviousBorough = null;
-let boardFilterHasPreviousBorough = false;
-
-function clearBoardSelection(restorePreviousBorough){
-  if(restorePreviousBorough && filterState.board && boardFilterHasPreviousBorough){
-    filterState.borough = boardFilterPreviousBorough;
-  }
-  filterState.board = null;
-  boardFilterPreviousBorough = null;
-  boardFilterHasPreviousBorough = false;
-}
-
-function toggleFilter(key, value){
-  window.pipHappyPulse = 1.2;
-  if(key === "board"){
-    if(filterState.board === value){
-      clearBoardSelection(true);
-    }else{
-      if(!filterState.board){
-        boardFilterPreviousBorough = filterState.borough;
-        boardFilterHasPreviousBorough = true;
-      }
-      filterState.board = value;
-      const found = RAW_DATA.boards.find(b => b.board === value);
-      if(found) filterState.borough = found.borough;
-    }
-  }else if(key === "borough"){
-    filterState.borough = filterState.borough === value ? null : value;
-    clearBoardSelection(false);
-  }else{
-    filterState[key] = filterState[key] === value ? null : value;
-  }
-  applyCrossFilters();
-}
-
-function resetAllFilters(){
-  filterState.month = null;
-  filterState.type = null;
-  filterState.borough = null;
-  filterState.weekday = null;
-  filterState.board = null;
-  boardFilterPreviousBorough = null;
-  boardFilterHasPreviousBorough = false;
-  const searchEl = document.getElementById("boardSearch");
-  if(searchEl) searchEl.value = "";
-  applyCrossFilters();
-}
-
-document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
-
-const globalMonthSel = document.getElementById("globalMonthSelect");
-RAW_DATA.months.forEach(m => {
-  const opt = document.createElement("option");
-  opt.value = m;
-  opt.textContent = "Month: " + m;
-  globalMonthSel.appendChild(opt);
-});
-globalMonthSel.addEventListener("change", e => {
-  filterState.month = e.target.value === "All" ? null : e.target.value;
-  applyCrossFilters();
-});
-
-const globalBoroughSel = document.getElementById("globalBoroughSelect");
-globalBoroughSel.addEventListener("change", e => {
-  filterState.borough = e.target.value === "All" ? null : e.target.value;
-  clearBoardSelection(false);
-  applyCrossFilters();
-});
-
-const boardBoroughSel = document.getElementById("boroughFilter");
-if(boardBoroughSel) boardBoroughSel.addEventListener("change", e => {
-  filterState.borough = e.target.value === "All" ? null : e.target.value;
-  clearBoardSelection(false);
-  applyCrossFilters();
-});
-
-const boardSearchEl = document.getElementById("boardSearch");
-if(boardSearchEl) boardSearchEl.addEventListener("input", () => applyCrossFilters());
-
-function showPage(name){
-  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + name));
-  document.querySelectorAll("[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === name));
-  window.scrollTo({top:0, behavior:"smooth"});
-}
-document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
-
-/* ============================================================================
-3. CHART.JS VISUALS WITH CLICK-TO-CROSS-FILTER HANDLERS
-   ============================================================================ */
-Chart.defaults.font.family = "'DM Sans', sans-serif";
-Chart.defaults.color = "#4e5e50";
-Chart.defaults.plugins.legend.labels.usePointStyle = true;
-Chart.defaults.plugins.legend.labels.boxWidth = 8;
-
-const charts = {};
-
-function initCharts(){
-  charts.monthly = new Chart(document.getElementById("monthlyChart"), {
-    type: "line",
-    data: {
-      labels: RAW_DATA.months,
-      datasets: [{
-        data: [...RAW_DATA.monthValues],
-        borderColor: "#5c8549",
-        backgroundColor: "rgba(92, 133, 73, 0.25)",
-        fill: true,
-        tension: 0.35,
-        pointRadius: 4,
-        pointHoverRadius: 6,
-        pointBackgroundColor: "#486e37"
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      onClick: (_, elements) => {
-        if(elements.length) toggleFilter("month", RAW_DATA.months[elements[0].index]);
-      },
-      plugins: {
-        legend: {display:false},
-        tooltip: {callbacks: {label: c => c.raw.toLocaleString() + " complaints (click to filter)"}}
-      },
-      scales: {
-        x: {grid:{display:false}, ticks:{font:{size:10}}},
-        y: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}, ticks:{font:{size:10}}}
-      }
-    }
-  });
-
-  charts.type = new Chart(document.getElementById("typeChart"), {
-    type: "doughnut",
-    data: {
-      labels: RAW_DATA.types,
-      datasets: [{
-        data: [...RAW_DATA.typeValues],
-        backgroundColor: ["#5c8549","#8fb37d","#d9bc79","#7da1a8","#c97666"],
-        borderWidth: 3,
-        borderColor: "#f7f1e6",
-        hoverOffset: 8
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: "60%",
-      onClick: (_, elements) => {
-        if(elements.length) toggleFilter("type", RAW_DATA.types[elements[0].index]);
-      },
-      plugins: {
-        legend: {position:"right", labels:{font:{size:11}, padding:10}},
-        tooltip: {callbacks: {label: c => c.label + ": " + c.raw.toLocaleString()}}
-      }
-    }
-  });
-
-  const initialBoroughVals = RAW_DATA.boroughs.map(b => Math.round(RAW_DATA.totalRecords * RAW_DATA.boroughShares[b]));
-  charts.borough = new Chart(document.getElementById("boroughChart"), {
-    type: "bar",
-    data: {
-      labels: RAW_DATA.boroughs.map(b => b === "STATEN ISLAND" ? "STATEN ISL." : b),
-      datasets: [{
-        data: initialBoroughVals,
-        backgroundColor: "#699156",
-        borderRadius: 7,
-        maxBarThickness: 22
-      }]
-    },
-    options: {
-      indexAxis: "y",
-      responsive: true,
-      maintainAspectRatio: false,
-      onClick: (_, elements) => {
-        if(elements.length) toggleFilter("borough", RAW_DATA.boroughs[elements[0].index]);
-      },
-      plugins: {
-        legend: {display:false},
-        tooltip: {callbacks: {label: c => c.raw.toLocaleString() + " complaints (click to filter)"}}
-      },
-      scales: {
-        x: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}, ticks:{font:{size:10}}},
-        y: {grid:{display:false}, ticks:{font:{size:10, weight:"bold"}}}
-      }
-    }
-  });
-
-  charts.season = new Chart(document.getElementById("seasonChart"), {
-    type: "bar",
-    data: {
-      labels: RAW_DATA.months,
-      datasets: [{
-        data: [...RAW_DATA.monthValues],
-        backgroundColor: "#5c8549",
-        borderRadius: 6,
-        maxBarThickness: 30
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      onClick: (_, elements) => {
-        if(elements.length) toggleFilter("month", RAW_DATA.months[elements[0].index]);
-      },
-      plugins: {legend: {display:false}},
-      scales: {x: {grid:{display:false}}, y: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}}}
-    }
-  });
-
-  charts.weekday = new Chart(document.getElementById("weekdayChart"), {
-    type: "bar",
-    data: {
-      labels: RAW_DATA.weekdays,
-      datasets: [{
-        data: [...RAW_DATA.weekdayAvg],
-        backgroundColor: "#7ea56d",
-        borderRadius: 6,
-        maxBarThickness: 32
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      onClick: (_, elements) => {
-        if(elements.length) toggleFilter("weekday", RAW_DATA.weekdays[elements[0].index]);
-      },
-      plugins: {legend: {display:false}},
-      scales: {x: {grid:{display:false}}, y: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}}}
-    }
-  });
-
-  if (document.getElementById("crewChart")) charts.crew = new Chart(document.getElementById("crewChart"), {
-    type: "bar",
-    data: {
-      labels: RAW_DATA.boards.map(b => b.board),
-      datasets: [{
-        data: RAW_DATA.boards.map(b => b.p90),
-        backgroundColor: "#5c8549",
-        borderRadius: 6,
-        maxBarThickness: 32
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      onClick: (_, elements) => {
-        if(elements.length) toggleFilter("board", RAW_DATA.boards[elements[0].index].board);
-      },
-      plugins: {legend: {display:false}},
-      scales: {x: {grid:{display:false}, ticks:{font:{size:10}}}, y: {beginAtZero:true, grid:{color:"rgba(92,114,88,.14)"}}}
-    }
-  });
-}
-
-function applyCrossFilters(){
-  // Do not display legacy estimated intersections or illustrative operational rows.
-  // rodent-watch-enhancements.js replaces this with evidence-backed filtering after load.
-  const loadingIds=["kpiRecords","kpiOpBoards","bKpiCount","bKpiSites","bKpiCrews","bKpiAge"];
-  loadingIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});
-  ["respSites","respBoards","respCrews"].forEach(id=>{
-    const el=document.getElementById(id);if(el)el.textContent="Loading validated Sheet data…";
-  });
-  const note=document.getElementById("kpiRecordsNote");
-  if(note)note.textContent="Loading validated historical evidence…";
-  const boardRows=document.getElementById("boardRows");
-  if(boardRows)boardRows.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px">Loading validated historical evidence…</td></tr>';
-  const fieldRows=document.getElementById("fieldRows");
-  if(fieldRows)fieldRows.innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px">Loading operational Sheet…</td></tr>';
-  const alerts=document.getElementById("dynamicAlerts");
-  if(alerts)alerts.innerHTML='<div class="alert"><div>i</div><div><b>Loading data sources</b>Historical evidence and operational Sheet values are being validated.</div></div>';
-}
-
-document.querySelectorAll("#categoryKpis .kpi").forEach(card => {
-  card.addEventListener("click", () => toggleFilter("type", card.dataset.type));
-});
-
-initCharts();
-applyCrossFilters();
-
-/* Ask Pip Chat Assistant */
-const messages = document.getElementById("messages");
-function renderPipAnswer(source){
-  const root=document.createElement("div");root.className="pip-answer";
-  const safeInline=(value)=>value.replace(/\\\*/g,"*").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/" /g,"&quot; ").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^\`]+)`/g,"<code>$1</code>");
-  const lines=String(source||"").replace(/\r/g,"").split("\n");
-  let list=null;
-  for(let i=0;i<lines.length;i++){
-    const line=lines[i].trim();
-    if(!line){list=null;continue;}
-    const chart=line.match(/^\[\[bar:\s*(.+?)\]\]$/i);
-    if(chart){
-      const rows=[];let j=i+1;
-      for(;j<lines.length&&!/^\[\[\/bar\]\]$/i.test(lines[j].trim());j++){
-        const m=lines[j].match(/^\s*(.+?)\s*\|\s*([\d,.]+)\s*(%?)\s*$/);
-        if(m){const value=Number(m[2].replace(/,/g,""));if(Number.isFinite(value))rows.push({label:m[1],value,suffix:m[3]||""});}
-      }
-      if(rows.length>=2){
-        const max=Math.max(...rows.map(r=>r.value),1);
-        const card=document.createElement("section");card.className="pip-mini-chart";
-        const title=document.createElement("div");title.className="pip-chart-title";title.textContent=chart[1];card.appendChild(title);
-        rows.slice(0,5).forEach(row=>{
-          const item=document.createElement("div");item.className="pip-chart-row";
-          const head=document.createElement("div");head.className="pip-chart-head";
-          const name=document.createElement("span");name.textContent=row.label;
-          const val=document.createElement("strong");val.textContent=row.value.toLocaleString("en-US")+row.suffix;
-          head.append(name,val);
-          const track=document.createElement("div");track.className="pip-chart-track";
-          const fill=document.createElement("div");fill.className="pip-chart-fill";fill.style.width=Math.max(2,row.value/max*100)+"%";track.appendChild(fill);
-          item.append(head,track);card.appendChild(item);
-        });
-        root.appendChild(card);i=j;list=null;continue;
-      }
-    }
-    const h=line.match(/^#{1,3}\s+(.+)$/);
-    const bullet=line.match(/^(?:[-*]|\d+[.)])\s+(.+)$/);
-    if(h){const el=document.createElement("h3");el.innerHTML=safeInline(h[1]);root.appendChild(el);list=null;continue;}
-    if(bullet){if(!list){list=document.createElement("ul");root.appendChild(list);}const li=document.createElement("li");li.innerHTML=safeInline(bullet[1]);list.appendChild(li);continue;}
-    list=null;
-    if(/^note:|^important:/i.test(line)){const el=document.createElement("div");el.className="pip-note";el.innerHTML=safeInline(line);root.appendChild(el);continue;}
-    const p=document.createElement("p");p.innerHTML=safeInline(line);root.appendChild(p);
-  }
-  return root;
-}
-function addMessage(t, who){
-  const d = document.createElement("div");
-  d.className = "bubble " + (who === "user" ? "usermsg" : "pipmsg");
-  if(who === "user") d.textContent=t;
-  else d.appendChild(renderPipAnswer(t));
-  messages.appendChild(d);
-  messages.scrollTop = messages.scrollHeight;
-}
-
-// Fallback so a failed load of rodent-watch-enhancements.js shows a clear message instead of "askPip is not defined".
-window.askPip = function(){ addMessage("Pip is unavailable because rodent-watch-enhancements.js did not load. Reload the page.", "pip"); };
-// Cloudflare Worker that forwards Pip questions to Gemini (the API key stays in the Worker secret).
-const PIP_WORKER_URL = "https://misty-dream-be18.tutran10032003.workers.dev/";
-// Pip's current data-backed implementation (askPip) is provided by rodent-watch-enhancements.js.
-document.getElementById("chatForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const i = document.getElementById("chatInput");
-  askPip(i.value);
-  i.value = "";
-});
-document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => askPip(b.dataset.q)));
-
-/* Walking Tour: Pip moves across screen & points at charts */
-(function(){
-  const guide = document.getElementById("pipGuide");
-  const title = document.getElementById("pipGuideTitle");
-  const copy = document.getElementById("pipGuideText");
-  const start = document.getElementById("tourStart");
-  const later = document.getElementById("tourLater");
-  const toggle = document.getElementById("pipToggle");
-  const avatar = document.getElementById("pipAvatar");
-  const spotlight = document.getElementById("tourSpotlight");
-  const label = document.getElementById("tourLabel");
-
-  const steps = [
-    {
-      page: "overview",
-      focusId: "overviewKpis",
-      title: "1 · City Operations KPIs",
-      text: "Look up here! These 4 KPI cards summarize all 246,192 historical records and update automatically whenever you filter a chart.",
-      label: "Step 1 of 5 · Key Performance Indicators",
-      pos: {left: "255px", bottom: "26px", flip: false, dir: 1}
-    },
-    {
-      page: "overview",
-      focusId: "panel-monthly",
-      title: "2 · Interactive Cross-Filtering",
-      text: "Click any point on Complaints Trend or slice in Complaint Types—all visuals update immediately, and you can reset anytime with the green Reset Data button!",
-      label: "Step 2 of 5 · Power BI Cross-Filtering",
-      pos: {left: "48vw", bottom: "22px", flip: true, dir: -1}
-    },
-    {
-      page: "analytics",
-      focusId: "categoryKpis",
-      title: "3 · Complaint Analytics",
-      text: "Here we break down Rat Sightings (155,577) vs. Mouse Sightings and weekday trends. Peak complaints happen in July and August!",
-      label: "Step 3 of 5 · Historical Analytics",
-      pos: {left: "265px", bottom: "24px", flip: false, dir: 1}
-    },
-    {
-      page: "boards",
-      focusId: "page-boards",
-      title: "4 · Community Board Register",
-      text: "Click any Community Board row—like Brooklyn 03 or Staten Island 01—to inspect sensitive sites and crew readiness.",
-      label: "Step 4 of 5 · Board Monitoring",
-      pos: {left: "46vw", bottom: "22px", flip: true, dir: -1}
-    },
-    {
-      page: "response",
-      focusId: "page-response",
-      title: "5 · Response Planning",
-      text: "Supervisors review crew availability and policy rules here before dispatching field teams. Ready to explore?",
-      label: "Step 5 of 5 · Decision Support",
-      pos: {left: "255px", bottom: "18px", flip: false, dir: 1}
-    }
-  ];
-
-  let step = -1;
-
-  function clearFocus(){
-    document.querySelectorAll(".tour-focus").forEach(el => el.classList.remove("tour-focus"));
-  }
-
-  function say(t, txt, actions){
-    title.textContent = t;
-    copy.textContent = txt;
-    const box = guide.querySelector(".guide-actions");
-    box.innerHTML = "";
-    (actions || []).forEach(a => {
-      const b = document.createElement("button");
-      b.textContent = a.label;
-      b.className = a.primary ? "primary" : "";
-      b.addEventListener("click", a.run);
-      box.appendChild(b);
-    });
-  }
-
-  function positionPip(leftVal, bottomVal, flip, pointDir){
-    window.pipPointDir = pointDir || 1;
-    if(window.innerWidth < 760){
-      guide.style.left = "6px";
-      guide.style.bottom = "68px";
-      guide.classList.remove("flip-bubble");
-      return;
-    }
-    guide.style.left = leftVal;
-    guide.style.bottom = bottomVal;
-    guide.classList.toggle("flip-bubble", !!flip);
-  }
-
-  function finish(){
-    step = -1;
-    window.pipIsTouring = false;
-    clearFocus();
-    spotlight.classList.remove("active");
-    hide();
-  }
-
-  function next(){
-    step++;
-    if(step >= steps.length){
-      finish();
-      return;
-    }
-    window.pipIsTouring = true;
-    const v = steps[step];
-    showPage(v.page);
-    clearFocus();
-    const targetEl = document.getElementById(v.focusId);
-    if(targetEl) targetEl.classList.add("tour-focus");
-
-    positionPip(v.pos.left, v.pos.bottom, v.pos.flip, v.pos.dir);
-    spotlight.classList.add("active");
-    label.textContent = v.label;
-
-    say(v.title, v.text, [
-      {label: step === steps.length - 1 ? "Finish Tour ✓" : "Next Stop ▶", primary: true, run: next},
-      {label: "Exit", run: finish}
-    ]);
-  }
-
-  function hide(){
-    window.pipIsTouring = false;
-    clearFocus();
-    guide.style.display = "none";
-    toggle.style.display = "inline-flex";
-    spotlight.classList.remove("active");
-  }
-
-  function show(){
-    step = -1;
-    window.pipIsTouring = false;
-    clearFocus();
-    positionPip("245px", "14px", false, 1);
-    guide.style.display = "flex";
-    toggle.style.display = "none";
-    say(
-      "Hi, I’m Pip.",
-      "What would you like to understand? I can explain board thresholds, the shared crews, or the evidence behind a priority.",
-      [
-        {label: "Take the Tour ▶", primary: true, run: next},
-        {label: "Maybe Later", run: finish}
-      ]
-    );
-  }
-
-  start.addEventListener("click", next);
-  later.addEventListener("click", hide);
-  toggle.addEventListener("click", show);
-  avatar.addEventListener("click", next);
-})();
-</script>
-<script src="rodent-watch-enhancements.js?v=20261210-2"></script>
-</body>
-</html>
+</script></body></html>
