@@ -17,20 +17,30 @@
   --hi:#c9695c;
   --md:#d9a441;
   --wa:#8fb88a;
+  --btn-bg:#47613e;
+  --btn-fg:#ffffff;
   --shadow:0 8px 22px rgba(42,38,32,.12);
 }
 *{box-sizing:border-box}
+html{overflow-x:clip}
 body{
   margin:0;
   font:16px/1.5 Nunito,system-ui,sans-serif;
   color:var(--gd);
   min-height:100vh;
-  overflow-x:hidden;
+  overflow-x:clip;
   background:linear-gradient(180deg,#88bfd9 0%,#f5d3a4 56%,#d7a378 100%);
 }
+body.pip-lock{overflow:hidden;height:100dvh}
+body.pip-lock .app{height:100dvh;padding-bottom:12px}
+body.pip-lock .side{height:calc(100dvh - 24px);max-height:calc(100dvh - 24px)}
+body.pip-lock #main-content{height:100%;display:flex;flex-direction:column;min-height:0}
+body.pip-lock #page-pip.active{flex:1;display:flex;flex-direction:column;min-height:0}
+body.pip-lock .pip-workspace{flex:1;height:auto;min-height:0}
+
 h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 
-/* NYC Skyline + Statue of Liberty Background */
+/* NYC Skyline + Statue of Liberty + Harbor Backdrop */
 .sky-bg{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
 }
@@ -42,45 +52,47 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
   grid-template-columns:228px minmax(0,1fr);
   gap:16px;
   width:100%;
-  max-width:none;
   margin:0;
-  padding:14px 18px 64px;
+  padding:14px 18px 72px;
 }
 
 /* Left Sidebar */
 .side{
   position:sticky;top:14px;
-  height:calc(100vh - 28px);
-  min-height:590px;
+  max-height:calc(100vh - 28px);
+  overflow-y:auto;
+  scrollbar-width:none;
   background:linear-gradient(180deg,rgba(255,253,245,.95) 0%,rgba(240,246,231,.95) 100%);
   backdrop-filter:blur(10px);
   border:1.5px solid rgba(255,255,255,.92);
   border-radius:26px;
-  padding:14px 14px 14px;
+  padding:14px 14px 16px;
   display:flex;flex-direction:column;align-items:center;
   box-shadow:0 12px 28px rgba(38,34,28,.16);
 }
-.side-mascot-top{width:128px;height:102px;margin-bottom:2px}
-.side h1{font-size:30px;line-height:1.02;text-align:center;color:var(--gd)}
-.side small{color:var(--mut);text-align:center;font-size:13px;line-height:1.35;margin:6px 0 14px;font-weight:700}
-.side nav{width:100%;display:grid;gap:6px}
+.side::-webkit-scrollbar{display:none}
+.side-mascot-top{width:124px;height:98px;flex:none;margin-bottom:2px}
+.side h1{font-size:29px;line-height:1.02;text-align:center;color:var(--gd)}
+.side small{color:var(--mut);text-align:center;font-size:13px;line-height:1.35;margin:6px 0 12px;font-weight:700}
+.side nav{width:100%;display:grid;gap:6px;flex:none}
 .side nav a{
   display:flex;align-items:center;gap:11px;
-  padding:11px 14px;border-radius:14px;
+  padding:10px 14px;min-height:42px;border-radius:14px;
   color:var(--gd);text-decoration:none;
   font-weight:800;font-size:15px;cursor:pointer;
   transition:background .15s,color .15s;
 }
 .side nav a:hover{background:rgba(95,143,85,.13)}
-.side nav a.on{background:var(--g);color:#fff;box-shadow:0 4px 12px rgba(74,116,66,.25)}
+.side nav a.on{background:var(--btn-bg);color:var(--btn-fg);box-shadow:0 4px 12px rgba(71,97,62,.25)}
 .side nav a .nav-ico{width:22px;flex:0 0 22px;display:inline-grid;place-items:center;font-size:18px}
-.side-mascot-bottom{margin-top:auto;width:142px;height:96px;padding-top:6px}
+.side-mascot-bottom{margin-top:12px;width:136px;height:92px;flex:none}
+@media(max-height:740px){.side-mascot-bottom{display:none}}
 
 #main-content{min-width:0;width:100%}
 
 /* Top Status Bar */
 .top{
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   background:rgba(255,254,247,.92);
   border:1.5px solid rgba(255,255,255,.92);
   border-radius:18px;
@@ -94,20 +106,25 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
   border-radius:99px;padding:6px 14px;
   font-weight:800;font-size:13.5px;
   background:#e2f3d8;color:#2c772e;border:1px solid #b8dca8;
+  white-space:nowrap;
 }
 .pill.bad{background:#f8e4e0;color:#a24338;border-color:#e8b9b2}
 .updated{font-size:13.5px;color:var(--mut);font-weight:700}
+
+/* Unified Concept Buttons: dark green box + crisp white text */
 .btn{
-  border:0;border-radius:99px;padding:9px 18px;
+  border:0;border-radius:99px;padding:9px 18px;min-height:40px;
   font:800 14px Nunito,sans-serif;cursor:pointer;
-  background:var(--g);color:#fff;
-  transition:transform .12s,filter .12s;
-  white-space:nowrap;
+  background:var(--btn-bg);color:var(--btn-fg);
+  transition:transform .12s,filter .12s,background .12s;
+  white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;
 }
-.btn:hover{filter:brightness(1.05)}
-.btn.o{background:#fff;color:var(--gd);border:1px solid var(--ln)}
-.btn.a{background:#47613e;color:#fff}
-.sp{flex:1}
+.btn:hover{filter:brightness(1.08)}
+.btn.o,.btn.a{background:var(--btn-bg);color:var(--btn-fg);border:0}
+.btn-sm{padding:6px 14px;min-height:34px;font-size:13px}
+.btn-corner{padding:6px 13px;min-height:32px;font-size:12.5px;border-radius:99px}
+
+.sp{flex:1;min-width:8px}
 .wx{
   background:#fff;border:1px solid var(--ln);
   border-radius:14px;padding:7px 14px;
@@ -134,22 +151,31 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 /* OVERVIEW ROW 1 */
 .r1{
   display:grid;
-  grid-template-columns:1.68fr 1fr 1fr 1fr;
+  grid-template-columns:1.82fr repeat(3,minmax(0,1fr));
   gap:14px;
   margin-bottom:14px;
   position:relative;z-index:1;
 }
 .brief-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
-.brief-body{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .al{
-  flex:1 1 240px;border-radius:18px;padding:12px 14px;
-  background:#fbf7eb;border:1.5px solid #e6dcc6;font-size:14px;
-  display:flex;align-items:center;gap:12px;
+  position:relative;
+  width:100%;
+  border-radius:18px;
+  padding:12px 14px 44px;
+  background:#fbf7eb;
+  border:1.5px solid #e6dcc6;
+  font-size:14px;
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  min-width:0;
 }
 .al.ok{background:#e9f4df;border-color:#c6e0b6}
-.al-mascot{width:68px;height:68px;flex:none}
-.al-copy{min-width:0;flex:1;line-height:1.35}
+.al-mascot{width:62px;height:62px;flex:none}
+.al-copy{min-width:0;flex:1;line-height:1.38}
 .al-copy b{display:block;font-size:15.5px;margin-bottom:3px;color:var(--gd)}
+.al-action-corner{position:absolute;right:12px;bottom:10px}
+
 .kpi{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:16px 12px;
@@ -166,7 +192,7 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 /* OVERVIEW ROW 2 */
 .r2-overview{
   display:grid;
-  grid-template-columns:1.58fr 1fr;
+  grid-template-columns:1.58fr minmax(0,1fr);
   gap:14px;
   margin-bottom:14px;
 }
@@ -176,20 +202,21 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
   gap:14px;
   align-items:stretch;
 }
+.mini-box{min-width:0}
 .mini-box h3{font:800 15px Nunito,sans-serif;color:var(--gd);margin-bottom:8px}
 .ov-don-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
 .ov-don-wrap svg{width:126px;height:126px}
 .ov-don-wrap circle{cursor:pointer}
 .ov-lg{width:100%;display:grid;gap:5px;font-size:13px}
-.ov-lg-row{display:flex;align-items:center;gap:6px}
+.ov-lg-row{display:flex;align-items:center;gap:6px;min-width:0}
 .ov-lg-row i{width:9px;height:9px;border-radius:50%;flex:none}
 .ov-lg-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ov-lg-row b{margin-left:auto;font-variant-numeric:tabular-nums}
+.ov-lg-row b{margin-left:auto;font-variant-numeric:tabular-nums;flex:none}
 
-.bars{display:flex;gap:4px;align-items:flex-end;height:140px;border-bottom:1px solid var(--ln);padding-top:6px}
+.bars{display:flex;gap:4px;align-items:flex-end;height:140px;border-bottom:1px solid var(--ln);padding-top:6px;min-width:0}
 .bars.mini{height:152px}
 .bar{
-  flex:1;height:100%;border:0;background:none;padding:0;cursor:pointer;
+  flex:1;min-width:0;height:100%;border:0;background:none;padding:0;cursor:pointer;
   display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
   font:800 11.5px Nunito,sans-serif;color:var(--mut);
 }
@@ -199,14 +226,16 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 
 .ov-board-grid{
   display:grid;
-  grid-template-columns:1.15fr .95fr;
+  grid-template-columns:1.15fr minmax(0,.95fr);
   gap:10px;
   align-items:center;
 }
 #map-overview{width:100%;height:204px;display:block;cursor:pointer}
 #map-overview path{stroke:#f8f6ec;stroke-width:.8;fill-rule:evenodd;transition:opacity .15s}
+.top3-box{min-width:0}
 .top3-box h4{margin:0 0 8px;font:800 15px Nunito,sans-serif;color:var(--gd)}
-.pr{display:flex;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid #edf2e3;font-size:14px}
+.pr{display:flex;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid #edf2e3;font-size:14px;min-width:0}
+.pr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pr:last-child{border-bottom:0}
 .n{width:23px;height:23px;border-radius:50%;background:var(--gl);display:grid;place-items:center;font-weight:800;font-size:12.5px;flex:none}
 .view-btn-row{display:flex;justify-content:flex-end;margin-top:8px}
@@ -214,7 +243,7 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 /* OVERVIEW ROW 3 */
 .r3-overview{
   display:grid;
-  grid-template-columns:1.58fr 1fr;
+  grid-template-columns:1.58fr minmax(0,1fr);
   gap:14px;
 }
 .resp-3col{
@@ -223,10 +252,11 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
   gap:14px;
   align-items:center;
 }
+.resp-sub{min-width:0}
 .resp-sub h4{margin:0 0 8px;font:800 14.5px Nunito,sans-serif;color:var(--mut)}
 .lv{
   border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;
-  color:#fff;white-space:nowrap;display:inline-block;
+  color:#fff;white-space:nowrap;display:inline-block;flex:none;
 }
 .lv.High{background:var(--hi)}
 .lv.Medium{background:var(--md)}
@@ -240,18 +270,18 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 @keyframes pageIn{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}
 .page-heading{
   display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
-  margin:4px 0 14px;flex-wrap:wrap;
-  background:rgba(255,254,247,.94);padding:15px 20px;border-radius:20px;
+  margin:4px 0 12px;flex-wrap:wrap;
+  background:rgba(255,254,247,.94);padding:14px 20px;border-radius:20px;
   border:1.5px solid rgba(255,255,255,.92);box-shadow:0 8px 22px rgba(38,34,28,.11);
 }
-.page-heading h1{font-size:29px;line-height:1.15}
-.page-heading p{margin:4px 0 0;color:var(--mut);font-size:15px}
-select{border:1px solid var(--ln);border-radius:99px;padding:8px 15px;font:700 14px Nunito,sans-serif;background:#fff;color:var(--gd)}
+.page-heading h1{font-size:28px;line-height:1.15}
+.page-heading p{margin:3px 0 0;color:var(--mut);font-size:14.5px}
+select{border:1px solid var(--ln);border-radius:99px;padding:8px 15px;min-height:40px;font:700 14px Nunito,sans-serif;background:#fff;color:var(--gd)}
 
 .filter-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 16px;background:rgba(255,254,247,.95);border:1px solid var(--ln);border-radius:14px;margin-bottom:12px;font-size:14px}
 .category-test{margin:0 0 14px;padding:16px}
 .category-test-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
-.category-test-card{border:1px solid var(--ln);border-radius:14px;background:#f8faef;padding:14px;text-align:left;color:var(--gd);cursor:pointer}
+.category-test-card{border:1px solid var(--ln);border-radius:14px;background:#f8faef;padding:14px;text-align:left;color:var(--gd);cursor:pointer;min-width:0}
 .category-test-card b{display:block;font:700 25px Fredoka,sans-serif}
 .category-test-card span{display:block;font-size:14px;font-weight:800}
 .category-test-card small{display:block;color:var(--mut);margin-top:4px;font-size:12.5px}
@@ -262,14 +292,14 @@ select{border:1px solid var(--ln);border-radius:99px;padding:8px 15px;font:700 1
 .chart-card{grid-column:span 2;min-width:0}
 .chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 3}
 .chart-card h2{font-size:18.5px;margin-bottom:12px}
-.don{display:flex;gap:14px;align-items:center;justify-content:center;min-height:185px}
-.don svg{width:165px;flex:none}
+.don{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:185px}
+.don svg{width:160px;flex:none}
 .don circle{cursor:pointer}
 .lg{font-size:14px;display:grid;gap:5px}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .bars.tall{height:195px;margin-top:10px}
 .borough-chart #bb{display:grid;gap:10px}
-.borough-row{display:grid;grid-template-columns:126px 1fr 72px;gap:8px;align-items:center;font-size:14px;border:0;background:none;padding:2px 0;cursor:pointer;color:var(--gd)}
+.borough-row{display:grid;grid-template-columns:126px minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:14px;border:0;background:none;padding:4px 0;cursor:pointer;color:var(--gd);text-align:left}
 .borough-track{height:14px;border-radius:99px;background:#edf1e7;overflow:hidden}
 .borough-track i{height:100%;display:block;background:var(--g);border-radius:99px}
 .section-note{font-size:13px;color:#364336;background:rgba(255,254,247,.88);padding:9px 13px;border-radius:12px;line-height:1.5;margin:10px 0 0}
@@ -281,21 +311,21 @@ select{border:1px solid var(--ln);border-radius:99px;padding:8px 15px;font:700 1
 .legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#477f4a;margin:0 4px 0 6px}
 .legend-dot.pale{background:#d3e5c5}
 .table-card{margin-bottom:14px}
-.table-card input{border:1px solid var(--ln);border-radius:10px;padding:9px 12px;font:14.5px Nunito,sans-serif;min-width:240px}
-.tw{max-width:100%;overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:720px}
+.table-card input{border:1px solid var(--ln);border-radius:10px;padding:9px 12px;min-height:40px;font:14.5px Nunito,sans-serif;min-width:220px;max-width:100%}
+.tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:680px}
 th{text-align:left;color:var(--mut);padding:8px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
 td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
 
-/* Response Planning - Single-line crisp labels, no ugly wrapping */
+/* Response Planning: preserve exact scale across all bars & omit sub-note line */
 .response-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .response-chart-card{margin-bottom:14px}
 .rp-legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:4px 0 14px;color:var(--mut);font-size:14px;font-weight:700}
 .rp-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .rp-legend i{display:inline-block;width:18px;height:4px;border-radius:4px}
 .rp-legend-live{background:var(--g)}.rp-legend-p75{background:#d9a441}.rp-legend-p90{background:#c9695c}
-.rp-chart{display:grid;gap:14px}
-.rp-row{display:grid;grid-template-columns:175px minmax(180px,1fr) 56px max-content;gap:14px;align-items:center}
+.rp-chart{display:grid;gap:13px}
+.rp-row{display:grid;grid-template-columns:168px minmax(160px,1fr) 48px 185px;gap:14px;align-items:center}
 .rp-board{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rp-track{height:24px;position:relative;background:#edf2e6;border-radius:7px;overflow:visible}
 .rp-fill{height:100%;position:absolute;left:0;top:0;border-radius:7px;background:linear-gradient(90deg,#9fc28f,#5f8f55)}
@@ -303,32 +333,35 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
 .rp-marker{position:absolute;top:-4px;bottom:-4px;width:2px;z-index:2}
 .rp-marker.p75{background:#d9a441}.rp-marker.p90{background:#c9695c}
 .rp-value{text-align:right;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rp-status-cell{font-size:13.5px;color:var(--mut);font-weight:800;white-space:nowrap}
-.rp-row-note{grid-column:2/5;margin-top:-7px;color:var(--mut);font-size:13px}
-@media(max-width:760px){
-  .rp-row{grid-template-columns:130px minmax(110px,1fr) 48px auto;gap:8px}
-  .rp-status-cell{font-size:12px}
-  .rp-row-note{grid-column:1/5}
-}
+.rp-status-cell{font-size:13.5px;color:var(--mut);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .response-kpis span{display:block;color:var(--mut);font-size:14px;font-weight:800}
 .response-kpis b{display:block;font:600 31px Fredoka,sans-serif;margin-top:4px}
 .policy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.policy-grid>div{padding:14px;background:#f1f5ea;border-radius:14px;font-size:14.5px}
+.policy-grid>div{padding:14px;background:#f1f5ea;border-radius:14px;font-size:14.5px;min-width:0}
 .policy-grid p{font-size:14px;color:var(--mut);margin:6px 0 0}
 #page-about>.card{margin-bottom:14px}
 .foot{text-align:center;color:#fffaf0;text-shadow:0 1px 6px rgba(30,26,20,.68);font-size:14px;font-weight:700;margin-top:14px}
 
-/* Full-bleed Ask Pip workspace */
-.pip-workspace{width:100%;height:calc(100dvh - 134px);min-height:580px;border-radius:20px;overflow:hidden;border:1.5px solid rgba(255,255,255,.92);background:#fffdf5;box-shadow:0 10px 26px rgba(38,34,28,.13)}
+/* Single-screen Ask Pip workspace (no outer scroll) */
+.pip-workspace{
+  width:100%;
+  height:calc(100dvh - 154px);
+  min-height:460px;
+  border-radius:20px;
+  overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.92);
+  background:#fffdf5;
+  box-shadow:0 10px 26px rgba(38,34,28,.13);
+}
 .pip-workspace iframe{display:block;width:100%;height:100%;border:0;background:#fffdf5}
 
 /* Action Brief Modal */
-.action-modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(25,38,27,.45)}
+.action-modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(25,38,27,.45)}
 .action-modal.open{display:flex}
-.action-modal-card{width:min(700px,96vw);max-height:88vh;overflow:auto;background:#fffef7;border:1px solid var(--ln);border-radius:22px;padding:22px;box-shadow:0 20px 60px rgba(20,35,20,.25)}
+.action-modal-card{width:min(700px,96vw);max-height:88vh;overflow:auto;background:#fffef7;border:1px solid var(--ln);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgba(20,35,20,.25)}
 .action-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
-.action-close{border:1px solid var(--ln);background:#fff;border-radius:50%;width:36px;height:36px;font-size:22px;cursor:pointer;color:var(--gd)}
+.action-close{border:1px solid var(--ln);background:#fff;border-radius:50%;width:38px;height:38px;flex:none;font-size:22px;cursor:pointer;color:var(--gd)}
 .action-intro{background:#edf3e4;border-radius:13px;padding:13px 15px;margin:14px 0;font-size:14.5px}
 .action-items{display:grid;gap:10px}
 .action-item{border:1px solid var(--ln);border-radius:13px;padding:13px;font-size:14.5px}
@@ -336,7 +369,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
 .action-level{font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 10px;background:#f6e5d7;color:#874d2c}
 .action-level.high{background:#f8e4e0;color:#a24338}
 .action-level.medium{background:#f7efd9;color:#85601d}
-.action-modal-foot{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
+.action-modal-foot{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}
 
 /* Illustrated Alert Banner */
 .pip-warn-banner{
@@ -344,74 +377,117 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
   background:linear-gradient(180deg,#fbf7ea 0%,#f5efdc 100%);
   border:1.5px solid #d5ccb4;border-radius:18px;padding:16px 20px;
 }
-.pip-warn-art{width:116px;height:110px;flex:none}
-.pip-warn-body{flex:1 1 240px;text-align:center}
-.pip-warn-body h3{font:700 22px/1.2 Fredoka,sans-serif;color:var(--gd);margin-bottom:6px}
-.pip-warn-body p{margin:0 0 14px;font-size:15px;color:#4f5d4b}
+.pip-warn-art{width:112px;height:106px;flex:none}
+.pip-warn-body{flex:1 1 220px;text-align:center}
+.pip-warn-body h3{font:700 21px/1.2 Fredoka,sans-serif;color:var(--gd);margin-bottom:6px}
+.pip-warn-body p{margin:0 0 14px;font-size:14.5px;color:#4f5d4b}
 
-/* Tour spotlight + roving Pip speech bubble pointing directly to boxes */
-.tour-fab{position:fixed;right:20px;bottom:16px;z-index:80;border:1px solid #cde0be;border-radius:999px;background:#fffef7;color:var(--gd);padding:11px 18px;font:800 14.5px Nunito,sans-serif;box-shadow:0 7px 24px rgba(37,54,34,.22);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.tour-backdrop{position:fixed;inset:0;z-index:90;display:none;background:rgba(24,34,24,.25)}
+/* Tour spotlight + lively pointing Pip mascot (clean, no ugly circle badge) */
+.tour-fab{
+  position:fixed;right:18px;bottom:14px;z-index:80;
+  border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-fg);
+  padding:10px 18px;min-height:42px;font:800 14px Nunito,sans-serif;
+  box-shadow:0 7px 24px rgba(37,54,34,.26);cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.tour-backdrop{position:fixed;inset:0;z-index:90;display:none;background:rgba(24,34,24,.24)}
 .tour-backdrop.open{display:block}
 .tour-pointer{
   position:fixed;z-index:92;pointer-events:none;
   border:3px solid #5f8f55;border-radius:20px;
   background:rgba(220,235,208,.12);
   box-shadow:0 0 0 9999px rgba(24,34,24,.28),0 0 24px rgba(95,143,85,.45);
-  transition:top .42s cubic-bezier(.22,1,.36,1),left .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1);
+  transition:top .38s cubic-bezier(.22,1,.36,1),left .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1);
   display:none;
 }
 .tour-pointer.active{display:block}
-@keyframes pipBounce{
-  0%,100%{transform:translateY(0) scale(1)}
-  40%{transform:translateY(-10px) scale(1.03)}
+@keyframes pipHop{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  35%{transform:translateY(-10px) rotate(-2deg)}
+  70%{transform:translateY(-3px) rotate(1.5deg)}
+}
+@keyframes pipWaveArm{
+  0%,100%{transform:rotate(0deg)}
+  50%{transform:rotate(-8deg)}
 }
 .tour-stage{
   position:fixed;z-index:95;
-  display:flex;align-items:flex-end;gap:12px;
-  max-width:min(580px,calc(100vw - 24px));
-  transition:top .42s cubic-bezier(.22,1,.36,1),left .42s cubic-bezier(.22,1,.36,1),right .42s cubic-bezier(.22,1,.36,1),bottom .42s cubic-bezier(.22,1,.36,1);
+  display:flex;align-items:flex-end;gap:10px;
+  max-width:calc(100vw - 24px);
+  transition:top .38s cubic-bezier(.22,1,.36,1),left .38s cubic-bezier(.22,1,.36,1);
 }
-.tour-pip-wrap{position:relative;flex:none;animation:pipBounce 1.4s ease-in-out infinite}
-.tour-pip{width:128px;height:132px;display:block;filter:drop-shadow(0 10px 16px rgba(28,34,24,.28))}
-.tour-arrow{
-  position:absolute;top:24px;right:-14px;
-  font:900 22px/1 Fredoka,sans-serif;color:#2f6a3a;
-  background:#e8f5dc;border:2px solid #5f8f55;border-radius:999px;
-  padding:4px 8px;box-shadow:0 4px 10px rgba(0,0,0,.14);
-}
+.tour-pip-wrap{position:relative;flex:none;animation:pipHop 1.5s ease-in-out infinite}
+.tour-pip{width:138px;height:142px;display:block;filter:drop-shadow(0 10px 16px rgba(28,34,24,.28));overflow:visible}
+#pip-point-arm{transform-origin:114px 112px;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+#pip-point-arm-inner{transform-origin:114px 112px;animation:pipWaveArm 1.1s ease-in-out infinite}
 .tour-card{
-  position:relative;width:min(390px,calc(100vw - 165px));padding:18px 20px;
+  position:relative;width:min(380px,calc(100vw - 168px));padding:18px 20px;
   background:#fffef7;border:1.5px solid #c6d4b6;border-radius:22px;
   box-shadow:0 18px 55px rgba(24,38,26,.28);
 }
 .tour-kicker{font-size:11px;font-weight:900;letter-spacing:.09em;color:#5a7846;margin-bottom:5px}
 .tour-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.tour-head h2{font-size:20px}
+.tour-head h2{font-size:19.5px}
 .tour-head p{font-size:14.5px;margin:6px 0 0;color:var(--gd)}
-.tour-head>button{border:0;background:transparent;color:var(--gd);font-size:26px;cursor:pointer;line-height:1}
+.tour-head>button{border:0;background:transparent;color:var(--gd);font-size:26px;cursor:pointer;line-height:1;min-width:34px;min-height:34px}
 .tour-progress{margin-top:12px;font-size:12.5px;font-weight:800;color:#687862}
 .tour-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 
-@media(max-width:1240px){
-  .r1{grid-template-columns:1fr 1fr}
-  .r2-overview,.r3-overview{grid-template-columns:1fr}
+/* Tablet & Mobile UX/UI */
+@media(max-width:1180px){
+  .r1{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brief-card{grid-column:span 2}
+  .r2-overview,.r3-overview{grid-template-columns:minmax(0,1fr)}
   .analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chart-card,.chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 1}
   .response-kpis,.policy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
 @media(max-width:860px){
-  .app{grid-template-columns:1fr;padding:12px}
-  .side{position:static;height:auto;min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:space-between;padding:12px}
+  .app{grid-template-columns:minmax(0,1fr);gap:12px;padding:10px 12px 72px}
+  body.pip-lock .app{height:100dvh;padding-bottom:10px}
+  .side{
+    position:static;max-height:none;overflow:visible;
+    flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    padding:12px;border-radius:20px;gap:8px;
+  }
   .side-mascot-top,.side-mascot-bottom,.side small{display:none}
-  .side nav{display:flex;overflow-x:auto;width:100%}
-  .side nav a{white-space:nowrap}
-  .mini-3,.resp-3col,.ov-board-grid,.board-layout{grid-template-columns:1fr}
+  .side h1{font-size:24px;text-align:left}
+  .side nav{
+    display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;width:100%;gap:6px;padding-bottom:2px;
+  }
+  .side nav::-webkit-scrollbar{display:none}
+  .side nav a{flex:0 0 auto;white-space:nowrap;padding:8px 13px;min-height:38px;font-size:14px}
+  .mini-3,.resp-3col,.ov-board-grid,.board-layout{grid-template-columns:minmax(0,1fr)}
+  .rp-row{grid-template-columns:132px minmax(110px,1fr) 44px 150px;gap:8px}
+  .rp-status-cell{font-size:12px}
+  .pip-workspace{height:calc(100dvh - 196px);min-height:420px}
 }
-@media(max-width:560px){
-  .r1,.analytics-grid,.response-kpis,.policy-grid{grid-template-columns:1fr}
-  .tour-pip-wrap{display:none}
-  .tour-card{width:min(380px,calc(100vw - 24px))}
+
+@media(max-width:600px){
+  body{font-size:15px}
+  .top{padding:9px 12px;gap:8px;border-radius:16px}
+  .top .sp{display:none}
+  .wx{width:100%;justify-content:center;font-size:13.5px}
+  .updated{font-size:12.5px}
+  .r1,.analytics-grid,.response-kpis,.policy-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .brief-card{grid-column:span 1}
+  .card{padding:15px;border-radius:18px}
+  .page-heading{padding:14px 16px;border-radius:16px}
+  .page-heading h1{font-size:24px}
+  .kpi b{font-size:30px}
+  .bars{height:120px}
+  .bars.mini{height:126px}
+  .bars.tall{height:160px}
+  .bar{font-size:10px}
+  .rp-row{grid-template-columns:108px minmax(88px,1fr) 40px;gap:7px}
+  .rp-board{font-size:13px}
+  .rp-value{font-size:13.5px}
+  .rp-status-cell{grid-column:1/4;font-size:12px}
+  .tour-pip{width:92px;height:96px}
+  .tour-stage{left:10px!important;right:10px!important;top:auto!important;bottom:64px!important;width:auto;gap:8px}
+  .tour-card{width:auto;flex:1;max-width:100%;padding:14px 16px}
+  .tour-fab{right:12px;bottom:12px;padding:9px 15px;font-size:13.5px}
 }
 </style>
 </head>
@@ -436,16 +512,13 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
     </linearGradient>
   </defs>
   <rect width="1440" height="900" fill="url(#nycSky)"/>
-  <!-- Soft clouds -->
   <g fill="#fff8e9" opacity=".72">
     <path d="M160 150c-2-22 18-36 39-30 12-24 52-21 59 7 27-4 42 17 33 37H179c-12 0-20-5-19-14z"/>
     <path d="M980 120c-1-18 15-30 32-25 11-21 43-18 49 6 22-4 35 13 27 29h-91c-10 0-17-4-17-10z"/>
   </g>
-  <!-- Distant Harbor & Brooklyn Bridge silhouette -->
   <rect y="510" width="1440" height="220" fill="url(#nycHarbor)" opacity=".65"/>
   <path d="M320 530 L355 370 L390 530 M520 530 L555 370 L590 530" fill="none" stroke="#6c8c94" stroke-width="5" opacity=".55"/>
   <path d="M250 520 Q355 410 455 520 Q555 410 660 520" fill="none" stroke="#6c8c94" stroke-width="2.5" opacity=".5"/>
-  <!-- Midground NYC skyline towers -->
   <g fill="#84a29b" opacity=".65">
     <rect x="365" y="265" width="66" height="260"/>
     <rect x="442" y="220" width="56" height="305"/>
@@ -457,21 +530,16 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
     <rect x="820" y="290" width="80" height="235"/>
     <rect x="915" y="245" width="58" height="280"/>
   </g>
-  <!-- Statue of Liberty on right-harbor island -->
+  <!-- Statue of Liberty -->
   <g transform="translate(1070, 215)">
-    <!-- Torch flame -->
     <path d="M58 6 C50 18 52 28 58 32 C65 28 66 18 58 6 Z" fill="#f7c863" stroke="#b87d28" stroke-width="1.5"/>
     <rect x="55" y="31" width="6" height="10" rx="2" fill="#779b8c"/>
-    <!-- Raised right arm holding torch -->
     <path d="M40 96 L56 41 L61 43 L47 99 Z" fill="#82ab9a" stroke="#537568" stroke-width="1.6"/>
-    <!-- Head & crown spikes -->
     <circle cx="33" cy="64" r="8.5" fill="#82ab9a" stroke="#537568" stroke-width="1.6"/>
     <path d="M24 61 L16 56 M26 57 L20 49 M31 55 L29 46 M36 55 L39 46 M40 58 L47 51" stroke="#759d8d" stroke-width="2" stroke-linecap="round"/>
-    <!-- Robe body & left tablet arm -->
     <path d="M20 132 L25 74 L42 74 L49 132 Z" fill="#82ab9a" stroke="#537568" stroke-width="1.6"/>
     <path d="M24 88 L13 103 L22 108" fill="none" stroke="#537568" stroke-width="3.2" stroke-linecap="round"/>
     <rect x="9" y="99" width="10" height="14" rx="1.5" fill="#9bc0b0" stroke="#537568" stroke-width="1.4"/>
-    <!-- Star-shaped base & pedestal -->
     <polygon points="8,132 60,132 54,142 14,142" fill="#729687" stroke="#4d6b5f" stroke-width="1.5"/>
     <path d="M16 142 L52 142 L57 182 L11 182 Z" fill="#9c8a78" stroke="#695a4b" stroke-width="1.8"/>
     <rect x="8" y="182" width="52" height="8" rx="2" fill="#857565"/>
@@ -502,7 +570,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
 
 <div class="app">
   <aside class="side">
-    <!-- Top Mascot: Detective Pip with Olive Cap, Cape & Magnifying Glass -->
+    <!-- Top Mascot -->
     <svg class="side-mascot-top" viewBox="0 0 175 140" aria-hidden="true">
       <path d="M22 30 L24 36 L30 38 L24 40 L22 46 L20 40 L14 38 L20 36 Z" fill="#f3cb6c" stroke="#9e8249" stroke-width="1"/>
       <path d="M14 54 L15.5 58 L19.5 59.5 L15.5 61 L14 65 L12.5 61 L8.5 59.5 L12.5 58 Z" fill="#f3cb6c" stroke="#9e8249" stroke-width="1"/>
@@ -542,7 +610,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
       <a href="#about" data-tab="about"><span class="nav-ico" aria-hidden="true">ⓘ</span><span>About</span></a>
     </nav>
 
-    <!-- Bottom Mascot: Sleeping Pip on Leaf Cushion -->
+    <!-- Bottom Mascot -->
     <svg class="side-mascot-bottom" viewBox="0 0 180 125" aria-hidden="true">
       <ellipse cx="90" cy="96" rx="68" ry="20" fill="#b8ca9c" stroke="#5d6e4c" stroke-width="2.4"/>
       <path d="M32 95 Q90 106 148 95" fill="none" stroke="#8ca174" stroke-width="2"/>
@@ -564,7 +632,6 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
   </aside>
 
   <main id="main-content">
-    <!-- Top Bar: Single Reset Data Button -->
     <div class="top">
       <span class="pill" id="pill">Loading…</span>
       <span id="upd" class="updated"></span>
@@ -578,26 +645,23 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
       <div class="r1">
         <div class="card brief-card" id="tour-box-brief">
           <h2 class="f">📋 Today's Action Brief</h2>
-          <div class="brief-body">
-            <div class="al" id="al">Loading…</div>
-            <button class="btn a" id="take">⚡ Take Action →</button>
-          </div>
+          <div class="al" id="al">Loading…</div>
         </div>
-        <div class="card kpi" id="tour-box-k1">
+        <div class="card kpi">
           <div class="kpi-ico">🐀</div>
           <b id="k1">—</b>
           <span>Complaints (7d)</span>
           <span id="d1"></span>
           <svg class="spark" id="sp1" viewBox="0 0 100 30" preserveAspectRatio="none"></svg>
         </div>
-        <div class="card kpi" id="tour-box-k2">
+        <div class="card kpi">
           <div class="kpi-ico">📅</div>
           <b id="k2">—</b>
           <span>Complaints (28d)</span>
           <span id="d2"></span>
           <svg class="spark" id="sp2" viewBox="0 0 100 30" preserveAspectRatio="none"></svg>
         </div>
-        <div class="card kpi" id="tour-box-k3">
+        <div class="card kpi">
           <div class="kpi-ico">🛡️</div>
           <b id="k3">—</b>
           <span>Crews Proposed</span>
@@ -607,10 +671,10 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
       </div>
 
       <div class="r2-overview">
-        <section class="card" id="tour-box-ov-analytics">
+        <section class="card">
           <div class="card-head">
             <h2 class="f">📊 Complaint Analytics</h2>
-            <button class="btn o" style="padding:5px 13px;font-size:13px" data-go="analytics">Explore analytics →</button>
+            <button class="btn btn-sm" data-go="analytics">Explore analytics →</button>
           </div>
           <div class="mini-3">
             <div class="mini-box">
@@ -631,7 +695,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
           </div>
         </section>
 
-        <section class="card" id="tour-box-ov-board">
+        <section class="card">
           <div class="card-head">
             <h2 class="f">📍 Board Monitoring</h2>
             <select id="ov-bsel" aria-label="Select borough on overview">
@@ -649,7 +713,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
               <h4>Top 3 Boards</h4>
               <div id="ov-t3"><span class="muted small">Waiting for live data…</span></div>
               <div class="view-btn-row">
-                <button class="btn o" style="padding:7px 13px;font-size:13px" data-go="board">View Details →</button>
+                <button class="btn btn-sm" data-go="board">View Details →</button>
               </div>
             </div>
           </div>
@@ -657,7 +721,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
       </div>
 
       <div class="r3-overview">
-        <section class="card" id="tour-box-ov-resp">
+        <section class="card">
           <div class="card-head">
             <h2 class="f">🛡️ Response Planning</h2>
             <span class="muted small">Decision support · A person approves every deployment</span>
@@ -678,12 +742,12 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
               <div style="font-weight:800;font-size:14.5px;color:#2f7a2f;margin-bottom:4px" id="ov-crew-stat">● Waiting</div>
               <div class="muted small" id="ov-crew-sub">—</div>
               <div class="bar0" style="width:100%;margin:8px 0 10px"><i id="ov-pg2" style="width:0"></i></div>
-              <button class="btn a" style="width:100%" data-go="response">View Full Plan →</button>
+              <button class="btn" style="width:100%" data-go="response">View Full Plan →</button>
             </div>
           </div>
         </section>
 
-        <section class="card" id="tour-box-ov-data">
+        <section class="card">
           <div class="card-head">
             <h2 class="f">🗂️ Data &amp; Transparency</h2>
           </div>
@@ -694,7 +758,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
             <div class="row"><span>Data Through</span><b id="ov-src-thru">—</b></div>
           </div>
           <div class="view-btn-row">
-            <button class="text-link" style="border:0;background:none;color:#376f43;font:800 13.5px Nunito;cursor:pointer" data-go="about">View Data Sources →</button>
+            <button class="btn btn-sm" data-go="about">View Data Sources →</button>
           </div>
         </section>
       </div>
@@ -721,7 +785,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
         <div id="category-test-cards" class="category-test-grid"></div>
       </section>
       <div class="analytics-grid">
-        <section class="card chart-card" id="tour-box-donut"><h2 class="f">Complaints by descriptor</h2><div class="don"><svg id="dn" viewBox="0 0 100 100"></svg><div class="lg" id="lg"></div></div></section>
+        <section class="card chart-card"><h2 class="f">Complaints by descriptor</h2><div class="don"><svg id="dn" viewBox="0 0 100 100"></svg><div class="lg" id="lg"></div></div></section>
         <section class="card chart-card"><h2 class="f">Monthly pattern · average per year</h2><div class="bars tall" id="mb"></div></section>
         <section class="card chart-card"><h2 class="f">By weekday · average per day</h2><div class="bars tall" id="wb"></div></section>
         <section class="card chart-card"><h2 class="f">Year-over-year volume</h2><div class="bars tall" id="yb"></div></section>
@@ -753,7 +817,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
           <svg id="map" viewBox="0 0 400 398" role="img" aria-label="NYC community board map"></svg>
           <p class="section-note">Darker green means the live 7-day count is higher relative to that board's P90 baseline. Select a board to filter historical charts by borough.</p>
         </section>
-        <section class="card" id="tour-box-top3">
+        <section class="card">
           <h2 class="f">Highest activity · selected borough</h2>
           <div id="t3" class="top-board-list">Waiting for live data…</div>
           <div class="legend-note"><span class="legend-dot"></span> Live 7-day complaints <span class="legend-dot pale"></span> Lower relative activity</div>
@@ -780,7 +844,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
           <h1 class="f">Response Planning</h1>
           <p>Review proposed priorities and shared crew allocation. Recommendations are decision support, not dispatch orders.</p>
         </div>
-        <button class="btn a" id="plan">Review proposed plan</button>
+        <button class="btn" id="plan">Review proposed plan</button>
       </div>
       <div class="response-kpis">
         <div class="card"><span>Monitored boards</span><b id="rp-monitored">—</b></div>
@@ -808,7 +872,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
       </section>
     </section>
 
-    <!-- ASK PIP PAGE (Ordered before About) -->
+    <!-- ASK PIP PAGE (Single-screen fit, no scrolling) -->
     <section class="page" id="page-pip" data-page="pip">
       <div class="page-heading" id="tour-box-pip">
         <div>
@@ -847,38 +911,51 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
   <div class="tour-pointer" id="tour-pointer"></div>
   <div class="tour-stage" id="tour-stage">
     <div class="tour-pip-wrap">
-      <!-- Hopping & Pointing Pip Mascot -->
-      <svg class="tour-pip" viewBox="0 0 175 180" aria-hidden="true">
+      <!-- Expressive Pointing Pip Mascot: hand rotates naturally up/down/sideways with zero ugly badges -->
+      <svg class="tour-pip" viewBox="0 0 185 180" aria-hidden="true">
         <ellipse cx="88" cy="171" rx="34" ry="6" fill="rgba(40,46,35,.22)"/>
+        <!-- Curly pink tail -->
         <path d="M56 135 C26 132 16 112 24 103 C31 96 42 104 35 113" fill="none" stroke="#c88d86" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Big round ears -->
         <circle cx="56" cy="52" r="22" fill="#dfd2c3" stroke="#5d4c41" stroke-width="2.5"/><circle cx="56" cy="53" r="13" fill="#ebb2ab"/>
         <circle cx="118" cy="52" r="22" fill="#dfd2c3" stroke="#5d4c41" stroke-width="2.5"/><circle cx="118" cy="53" r="13" fill="#ebb2ab"/>
+        <!-- Chubby body -->
         <ellipse cx="88" cy="122" rx="31" ry="28" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2.5"/>
+        <!-- Left resting paw -->
+        <ellipse cx="62" cy="122" rx="7" ry="6" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2.1"/>
+        <!-- Head -->
         <ellipse cx="88" cy="79" rx="38" ry="33" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2.5"/>
+        <!-- Detective cap -->
         <path d="M62 50 C66 32 108 32 112 50 Z" fill="#7c9368" stroke="#4f6242" stroke-width="2.4"/>
         <path d="M56 50 Q88 56 122 50 Q92 44 56 50 Z" fill="#687e55" stroke="#4f6242" stroke-width="2.1"/>
         <path d="M87 38 Q91 42 87 46 Q83 42 87 38 Z" fill="#d9e4c8"/>
+        <!-- Sparkly eyes & rosy cheeks -->
         <circle cx="74" cy="77" r="4.2" fill="#3a2f29"/><circle cx="75.5" cy="75.5" r="1.4" fill="#fff"/>
         <circle cx="102" cy="77" r="4.2" fill="#3a2f29"/><circle cx="103.5" cy="75.5" r="1.4" fill="#fff"/>
         <ellipse cx="64" cy="87" rx="6.5" ry="4" fill="#ebb2ab" opacity=".8"/><ellipse cx="112" cy="87" rx="6.5" ry="4" fill="#ebb2ab" opacity=".8"/>
         <ellipse cx="88" cy="86" rx="3.8" ry="2.6" fill="#5d4c41"/>
         <path d="M80 92 Q88 103 96 92 Z" fill="#c96b6b" stroke="#5d4c41" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Cape & collar -->
         <path d="M64 106 Q88 117 112 106 L116 116 Q88 126 60 116 Z" fill="#89a273" stroke="#4f6242" stroke-width="2.2"/>
         <path d="M77 114 L88 119 L99 114 L96 125 L88 120 L80 125 Z" fill="#779062" stroke="#4f6242" stroke-width="1.9" stroke-linejoin="round"/>
-        <path d="M115 113 Q142 106 154 96" fill="none" stroke="#e9ddd0" stroke-width="7.5" stroke-linecap="round"/>
-        <path d="M115 113 Q142 106 154 96" fill="none" stroke="#5d4c41" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="156" cy="95" r="5" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2"/>
+        <!-- Cute pointing arm + hand (rotates toward target box: up when box is above, down when box is below) -->
+        <g id="pip-point-arm">
+          <g id="pip-point-arm-inner">
+            <path d="M112 109 L144 108 C148 108 151 105 154 105 L167 105 C171 105 173 107.5 173 110 C173 112.5 171 114.5 167 114.5 L155 114.5 C156 118 153 122 147 122 L112 119 Z" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="M149 114.5 Q154 115.5 153 119" fill="none" stroke="#5d4c41" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- Little hopping feet -->
         <ellipse cx="70" cy="152" rx="8.5" ry="11" transform="rotate(-18 70 152)" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2.2"/>
         <ellipse cx="105" cy="154" rx="8.5" ry="11" transform="rotate(14 105 154)" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2.2"/>
       </svg>
-      <span class="tour-arrow" id="tour-arrow" aria-hidden="true">↗</span>
     </div>
 
     <section class="tour-card">
       <div class="tour-kicker">PIP · NYC QUICK TOUR</div>
       <div class="tour-head"><div><h2 class="f" id="tour-title">Welcome to NYC Rodent Watch!</h2><p id="tour-copy">Let's explore the city together!</p></div><button id="tour-close" type="button" aria-label="Close tour">×</button></div>
       <div class="tour-progress" id="tour-progress">Step 1 of 6</div>
-      <div class="tour-actions"><button class="btn o" id="tour-prev" type="button">Back</button><button class="btn a" id="tour-next" type="button">Next →</button></div>
+      <div class="tour-actions"><button class="btn" id="tour-prev" type="button">Back</button><button class="btn" id="tour-next" type="button">Next →</button></div>
     </section>
   </div>
 </div>
@@ -894,7 +971,7 @@ td{padding:9px 8px;border-bottom:1px solid #edf1e2;vertical-align:top}
       <button class="action-close" id="action-brief-close" aria-label="Close">×</button>
     </div>
     <div id="action-brief-content"></div>
-    <div class="action-modal-foot"><button class="btn o" id="action-brief-details">View Details →</button><button class="btn o" id="action-brief-dismiss">Close</button></div>
+    <div class="action-modal-foot"><button class="btn" id="action-brief-details">View Details →</button><button class="btn" id="action-brief-dismiss">Close</button></div>
   </div>
 </div>
 
@@ -1180,7 +1257,7 @@ function renderResponseChart(rows){
       '<div class="rp-track"><div class="rp-fill '+(r.lv===2?'high':'')+'" style="width:'+live+'%"></div><i class="rp-marker p75" style="left:'+p75+'%"></i><i class="rp-marker p90" style="left:'+p90+'%"></i></div>'+
       '<div class="rp-value">'+fmt(r.c)+'</div>'+
       '<div class="rp-status-cell">'+esc(status)+(r.crew?' · '+r.need+' crew(s)':'')+'</div>'+
-      '<div class="rp-row-note">'+esc(r.why)+'</div></div>';
+      '</div>';
   }).join('');
 }
 
@@ -1205,20 +1282,23 @@ function drawDecision(){
   }
 
   const al=$("al");
+  const actionBtn='<button class="btn btn-corner al-action-corner" id="take" type="button">⚡ Take Action →</button>';
   if(e.length){
     al.className="al";
-    al.innerHTML=PIP_SIGN_ICON+'<div class="al-copy"><b>Live data problem</b>'+esc(e.join("; "))+'. Press Reset Data.</div>';
+    al.innerHTML=PIP_SIGN_ICON+'<div class="al-copy"><b>Live data problem</b>'+esc(e.join("; "))+'. Press Reset Data.</div>'+actionBtn;
   }else if(D){
     const top=D.rows.filter(r=>r.crew);
     if(top.length){
       const r=top[0];
       al.className="al";
-      al.innerHTML=PIP_SIGN_ICON+'<div class="al-copy"><b>▲ '+LV[r.lv]+' Priority in '+esc(r.id)+'</b>'+r.c+' complaints in 7d vs P90 '+r.p90+'. '+D.used+' of '+D.crews+' crews proposed.</div>';
+      al.innerHTML=PIP_SIGN_ICON+'<div class="al-copy"><b>▲ '+LV[r.lv]+' Priority in '+esc(r.id)+'</b>'+r.c+' complaints in 7d vs P90 '+r.p90+'. '+D.used+' of '+D.crews+' crews proposed.</div>'+actionBtn;
     }else{
       al.className="al ok";
-      al.innerHTML='<div class="al-copy"><b>✓ No crew proposed today</b>No monitored board reaches Medium after '+S.T+'°C weather rule &amp; notes.</div>';
+      al.innerHTML='<div class="al-copy"><b>✓ No crew proposed today</b>No monitored board reaches Medium after '+S.T+'°C weather rule &amp; notes.</div>'+actionBtn;
     }
   }
+  const takeEl=$("take");
+  if(takeEl)takeEl.onclick=openActionBrief;
 
   if(D){
     const pctUsed=D.crews?(D.used/D.crews*100):0;
@@ -1280,6 +1360,7 @@ function resetData(){
 function showPage(name){
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===name));
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.tab===name));
+  document.body.classList.toggle("pip-lock",name==="pip");
   if(name==="board")drawMap();
   if(name==="pip")cleanPipFrame();
   window.scrollTo({top:0,behavior:"instant"});
@@ -1293,6 +1374,7 @@ function cleanPipFrame(){
     const style=doc.createElement("style");
     style.textContent=`
       [class*="chip"],[class*="quick-prompt"],[class*="suggested"],[class*="live-data"],[data-testid*="quick-prompt"]{display:none!important}
+      html,body{height:100%!important;overflow:hidden!important}
       body,main,.chat-container,.assistant-wrap{max-width:100%!important;width:100%!important;font-size:16px!important}
     `;
     doc.head?.appendChild(style);
@@ -1342,7 +1424,7 @@ function openActionBrief(){
     if(allocated.length){
       html+='<h3 class="f" style="margin:12px 0 8px">Recommended actions</h3><div class="action-items">'+allocated.map(r=>'<div class="action-item"><div class="action-item-top"><span class="action-level '+(r.lv>=2?'high':'medium')+'">'+esc(LV[r.lv])+'</span><b>'+esc(r.id)+'</b><span class="muted small">'+r.c+' complaints · P90 '+r.p90+'</span></div><p>Consider a targeted inspection. Proposed allocation: '+r.need+' crew(s). '+esc(r.why)+'</p></div>').join("")+'</div>';
     }else{
-      html+='<div class="al ok"><div class="al-copy"><b>No crews are proposed today.</b> No monitored Board currently meets the allocation conditions after applying the decision rules.</div></div>';
+      html+='<div class="al ok" style="padding-bottom:12px"><div class="al-copy"><b>No crews are proposed today.</b> No monitored Board currently meets the allocation conditions after applying the decision rules.</div></div>';
     }
     if(waiting.length)html+='<h3 class="f" style="margin:14px 0 7px">Priority but capacity unavailable</h3><div class="action-items">'+waiting.map(r=>'<div class="action-item"><b>'+esc(r.id)+'</b><p>'+esc(LV[r.lv])+' priority; needs '+r.need+' crew(s), but the shared crew limit prevents allocation.</p></div>').join("")+'</div>';
     if(review.length)html+='<h3 class="f" style="margin:14px 0 7px">Needs manual review</h3><div class="action-items">'+review.map(r=>'<div class="action-item"><b>'+esc(r.id)+'</b><p>'+esc(r.why)+'</p></div>').join("")+'</div>';
@@ -1352,7 +1434,6 @@ function openActionBrief(){
   modal.classList.add("open");
 }
 function closeActionBrief(){$("action-brief-modal")?.classList.remove("open")}
-$("take").onclick=openActionBrief;
 $("action-brief-close").onclick=closeActionBrief;
 $("action-brief-dismiss").onclick=closeActionBrief;
 $("action-brief-details").onclick=()=>{closeActionBrief();showPage("response")};
@@ -1360,7 +1441,6 @@ $("action-brief-modal").addEventListener("click",e=>{if(e.target.id==="action-br
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeActionBrief();closeTour()}});
 $("plan").onclick=()=>{const t=$("rp-chart");if(t)t.scrollIntoView({behavior:"smooth",block:"center"})};
 
-/* Tour order matches sidebar tabs: Overview -> Analytics -> Board -> Response -> Ask Pip -> About */
 const tourSteps=[
   {page:"overview",target:"tour-box-brief",title:"Today's Action Brief",copy:"Pip points right here! Check priority alerts and hit Take Action to inspect crew proposals."},
   {page:"analytics",target:"tour-box-cat-cards",title:"Complaint Categories",copy:"Tap any category card or chart bar to cross-filter historical NYC rodent complaints."},
@@ -1375,43 +1455,74 @@ function positionTourCallout(){
   const step=tourSteps[tourIndex];
   const pointer=$("tour-pointer");
   const stage=$("tour-stage");
-  const arrow=$("tour-arrow");
+  const arm=$("pip-point-arm");
   const el=step.target?$(step.target):null;
+  const vw=window.innerWidth,vh=window.innerHeight;
+
+  if(vw<=600){
+    if(el){
+      const r=el.getBoundingClientRect();
+      pointer.style.top=Math.max(8,r.top-4)+"px";
+      pointer.style.left=Math.max(8,r.left-4)+"px";
+      pointer.style.width=Math.min(vw-16,r.width+8)+"px";
+      pointer.style.height=Math.max(44,r.height+8)+"px";
+      pointer.classList.add("active");
+      if(arm)arm.style.transform=r.top<vh-230?"rotate(-48deg)":"rotate(32deg)";
+    }else{
+      pointer.classList.remove("active");
+      if(arm)arm.style.transform="rotate(-25deg)";
+    }
+    stage.style.top="auto";
+    stage.style.left="10px";
+    stage.style.right="10px";
+    stage.style.bottom="64px";
+    return;
+  }
 
   if(el){
     const r=el.getBoundingClientRect();
     const pad=6;
-    const pTop=Math.max(8,r.top-pad);
-    const pLeft=Math.max(8,r.left-pad);
-    const pW=Math.min(window.innerWidth-16,r.width+pad*2);
-    const pH=Math.max(48,r.height+pad*2);
+    const pTop=Math.max(8,Math.min(vh-56,r.top-pad));
+    const pLeft=Math.max(8,Math.min(vw-64,r.left-pad));
+    const pW=Math.max(48,Math.min(vw-pLeft-8,r.width+pad*2));
+    const pH=Math.max(48,Math.min(vh-pTop-8,r.height+pad*2));
     pointer.style.top=pTop+"px";
     pointer.style.left=pLeft+"px";
     pointer.style.width=pW+"px";
     pointer.style.height=pH+"px";
     pointer.classList.add("active");
 
-    const stageW=Math.min(540,window.innerWidth-28);
+    const stageW=Math.min(535,vw-28);
     const stageH=185;
     let sTop=r.bottom+14;
-    if(sTop+stageH>window.innerHeight-12){
-      sTop=Math.max(12,r.top-stageH-14);
+    if(sTop+stageH>vh-12){
+      sTop=r.top-stageH-14;
     }
-    let sLeft=Math.min(Math.max(245,r.left+20),window.innerWidth-stageW-16);
-    if(window.innerWidth<=860)sLeft=Math.max(12,(window.innerWidth-stageW)/2);
+    sTop=Math.max(12,Math.min(vh-stageH-12,sTop));
+
+    const minLeft=vw>860?244:12;
+    let sLeft=r.left+20;
+    sLeft=Math.max(minLeft,Math.min(vw-stageW-16,sLeft));
+
     stage.style.top=sTop+"px";
     stage.style.left=sLeft+"px";
     stage.style.right="auto";
     stage.style.bottom="auto";
 
-    arrow.textContent=r.top<sTop?"↖":"↙";
+    if(arm){
+      const boxCenterY=r.top+r.height/2;
+      const pipShoulderY=sTop+92;
+      const dy=boxCenterY-pipShoulderY;
+      const deg=Math.max(-58,Math.min(48,Math.round(dy*0.24)));
+      arm.style.transform=`rotate(${deg}deg)`;
+    }
   }else{
     pointer.classList.remove("active");
-    stage.style.top="auto";
-    stage.style.left="auto";
-    stage.style.right="22px";
-    stage.style.bottom="74px";
-    arrow.textContent="↗";
+    stage.style.top=Math.max(12,vh-258)+"px";
+    stage.style.left=Math.max(12,vw-548)+"px";
+    stage.style.right="auto";
+    stage.style.bottom="auto";
+    if(arm)arm.style.transform="rotate(-25deg)";
   }
 }
 
